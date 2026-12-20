@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fôlego</title>
-<meta name="claude:search" content="Aplicativo de apoio no celular, com o compromisso diário Só por hoje, com ficha de dados pessoais, memória da assistente e opção de limpar a conversa, feito para iPhone e Android, com contatos de confiança salvos e WhatsApp com mensagem pronta, personalizado com o nome e uma foto de família da usuária, que aparece em todas as telas e pode ser trocada, e com um questionário Sobre mim que ajuda a assistente a conhecê-la, para quem lida com ansiedade, depressão e vontade de beber. Tem check-in diário, tela de calma com respiração guiada, conversa por voz com assistente de IA, contatos de confiança com ligação e WhatsApp, e um botão Preciso de ajuda em todas as telas. Visual colorido, com fotos de natureza, escolha de tema claro ou escuro, ícones cheios em degradê, cartões de estatística coloridos e paisagens de natureza.">
+<meta name="claude:search" content="Aplicativo de apoio no celular, com surfar a onda da vontade, plano para momentos difíceis, carta para si e 3 coisas boas do dia, com o compromisso diário Só por hoje, com ficha de dados pessoais, memória da assistente e opção de limpar a conversa, feito para iPhone e Android, com contatos de confiança salvos e WhatsApp com mensagem pronta, personalizado com o nome e uma foto de família da usuária, que aparece em todas as telas e pode ser trocada, e com um questionário Sobre mim que ajuda a assistente a conhecê-la, para quem lida com ansiedade, depressão e vontade de beber. Tem check-in diário, tela de calma com respiração guiada, conversa por voz com assistente de IA, contatos de confiança com ligação e WhatsApp, e um botão Preciso de ajuda em todas as telas. Visual colorido, com fotos de natureza, escolha de tema claro ou escuro, ícones cheios em degradê, cartões de estatística coloridos e paisagens de natureza.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D9488">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -451,6 +451,34 @@ input,textarea,select{font-size:16px!important}
 .week i{display:grid;place-items:center;height:38px;border-radius:12px;background:var(--bg);font-style:normal;font-weight:700;color:var(--muted);margin-bottom:4px}
 .week i.ok{background:var(--G);color:#fff}.week i.c{background:var(--A);color:#fff}.week i.n{background:var(--line);color:var(--ink)}
 </style>
+
+<style>
+/* Onda da vontade, plano, carta e gratidão */
+.nota{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}
+.nota button{min-height:48px;border-radius:14px;border:0;font-size:18px;font-weight:700;cursor:pointer;background:var(--sc-bg);color:var(--sc-fg)}
+.nota button[aria-pressed="true"]{background:var(--sc);color:#fff;transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.wave{position:relative;height:150px;border-radius:20px;overflow:hidden;background:linear-gradient(#E0F2FE,#BAE6FD);margin:6px 0 12px}
+:root[data-theme="dark"] .wave{background:linear-gradient(#0C2A3F,#0B3A52)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wave{background:linear-gradient(#0C2A3F,#0B3A52)}}
+.wave svg{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:ondas 7s linear infinite}
+@keyframes ondas{to{transform:translateX(-50%)}}
+.wave .lbl{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:700;color:#0C4A6E;text-shadow:0 1px 6px rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .wave .lbl{color:#E0F2FE;text-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wave .lbl{color:#E0F2FE;text-shadow:none}}
+.guia{font-size:19px;line-height:1.4;text-align:center;min-height:82px;margin:0 0 10px}
+.res{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 10px}
+.res div{text-align:center}.res b{display:block;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}.res span{font-size:14px;color:var(--muted)}
+.res .arr{font-size:30px;color:var(--muted)}
+.carta{background:linear-gradient(120deg,#EDE9FE,#FCE7F3);color:#3B1D4A;border:0}
+:root[data-theme="dark"] .carta{background:linear-gradient(120deg,#2A2140,#3A1D2E);color:#F3E8FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .carta{background:linear-gradient(120deg,#2A2140,#3A1D2E);color:#F3E8FF}}
+.carta p.txt{font-size:18px;line-height:1.45;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.carta small{display:block;font-weight:700;margin-bottom:6px;opacity:.8}
+.plan dt{font-weight:700;margin-top:10px}.plan dt:first-child{margin-top:0}.plan dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.grat input{margin-bottom:8px}
+.gl{padding:8px 0;border-top:1px solid var(--line)}.gl:first-of-type{border-top:0}.gl b{font-size:14px;color:var(--muted);display:block}
+@media (prefers-reduced-motion:reduce){.wave svg{animation:none}}
+</style>
 <div id="app">
   <header class="top">
     <button class="brand" type="button" data-a="tesouro" aria-label="Ver a foto do meu tesouro"><img id="avImg" class="avt" src="icons/icon-192.png" alt="" data-fb="1"><span class="nm">Fôlego</span></button>
@@ -468,7 +496,7 @@ input,textarea,select{font-size:16px!important}
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var KEY='folego-v1';
-var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},perfil:null,deslizes:[],consumos:[],updated:0};
+var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',plano:{},grat:{},ondas:[],ondaAt:null,sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},perfil:null,deslizes:[],consumos:[],updated:0};
 var editPerfil=false,confirmSlip=false,aposDeslize=false,scene='floresta',draft=null,chat=[],busy=false,timers=[],wait=null,lastResult=null,tts=null,dict=null,pendingVoice='',voiceOn=true,dbDoc=null;
 var COLORS=['linear-gradient(135deg,#2DD4BF,#0D9488)','linear-gradient(135deg,#FB7185,#E11D48)','linear-gradient(135deg,#A78BFA,#7C3AED)','linear-gradient(135deg,#FDBA74,#EA580C)','linear-gradient(135deg,#60A5FA,#2563EB)'];
 var CLAUDE_URL='https://claude.ai/artifact/1xG6qoN1nF5t3CNqYrBRh3';
@@ -482,8 +510,8 @@ function dparse(k){return new Date(k+'T00:00:00')}
 function diffDias(a,b){return Math.round((dparse(a)-dparse(b))/864e5)}
 
 /* ---------- salvar / carregar ---------- */
-function payload(){return {sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
-function aplicar(p){if(!p)return;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
+function payload(){return {plano:S.plano,grat:S.grat,ondas:S.ondas,ondaAt:S.ondaAt,sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
+function aplicar(p){if(!p)return;if(p.plano&&typeof p.plano==='object')S.plano=p.plano;if(p.grat&&typeof p.grat==='object')S.grat=p.grat;if(Array.isArray(p.ondas))S.ondas=p.ondas;if('ondaAt' in p)S.ondaAt=p.ondaAt;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
 function salvar(){
   S.updated=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(payload()))}catch(e){}
@@ -642,6 +670,8 @@ function pessoaHtml(c,i,compacto){
 }
 function sheetHtml(){
   var h='<div class="hd"><h2 class="h1" style="margin:0">'+esc(NM())+', você não está sozinha</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Escolha quem você quer chamar agora.</p>';
+  h+=cartaHtml();
+  if(planoTem()){var P0=S.plano||{};h+='<div class="card">'+hh('p','shield','Meu plano')+(P0.ajuda?'<p><b>O que me acalma:</b> '+esc(P0.ajuda)+'</p>':'')+(P0.lugares?'<p><b>Pessoas e lugares:</b> '+esc(P0.lugares)+'</p>':'')+'<button class="btn ghost small" type="button" data-a="go" data-to="plano">Ver meu plano inteiro</button></div>'}
   var fv=favorito();if(fv){var fi=S.contacts.indexOf(fv);h+='<a class="favwa" href="'+waLink(fv)+'" target="_blank" rel="noopener"><div class="av" style="background:'+COLORS[fi%COLORS.length]+'" aria-hidden="true">'+esc((fv.nome||'?').trim().charAt(0).toUpperCase())+'</div><span style="flex:1"><b>Chamar '+esc(fv.nome)+' agora</b>Abre a conversa no WhatsApp com a mensagem pronta</span>'+ic('msg')+'</a>'+waAlt(fv)}
   h+=S.contacts.map(function(c,i){return pessoaHtml(c,i)}).join('');
   h+='<div class="card crisis">'+hh('r','phone','CVV: 188')+'<p>Apoio emocional, 24 horas, gratuito. Pode ligar mesmo sem saber o que dizer.</p><div class="row"><a class="btn warn" href="tel:188">'+ic('phone')+'Ligar 188</a><a class="btn warn" href="https://cvv.org.br" target="_blank" rel="noopener">Chat do CVV</a></div></div>';
@@ -844,16 +874,18 @@ function scInicio(){
   h+='<button class="big" type="button" data-a="go" data-to="calma">'+badge('t','leaf').replace('bd ','bd lg ')+'<span class="tx"><b>Estou ansiosa ou com vontade de beber</b><span>Abrir a tela de calma</span></span></button>';
   h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Por voz ou escrevendo</span></button><button class="tile b" type="button" data-a="go" data-to="checkin">'+badge('b','check')+'<b>Check-in de hoje</b><span>Leva 1 minuto</span></button><button class="tile t" type="button" data-a="go" data-to="respirar">'+badge('t','wind')+'<b>Respirar</b><span>2 minutos</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Música calma</b><span>Sandy &amp; Junior e mais</span></button><button class="tile o" type="button" data-a="go" data-to="contatos">'+badge('o','users')+'<b>Quem posso chamar</b><span>Seus contatos</span></button><button class="tile a" type="button" data-a="go" data-to="padroes">'+badge('a','chart')+'<b>Minha semana</b><span>Seus padrões</span></button></div>';
   if(!STANDALONE)h+='<button class="card instcard" type="button" data-a="inst">'+badge('b','phone')+'<span><b style="display:block">Usar como aplicativo</b><span class="note">Coloque o Fôlego na tela de início do '+(IOS?'iPhone':ANDROID?'celular':'iPhone ou Android')+'</span></span></button>';
+  h+=cardGrat();
   h+='<p class="note">Este app é um apoio e não substitui psicólogo, psiquiatra ou serviço de saúde.</p><p class="credit">Fotos: Unsplash, uso gratuito. Seus dados ficam só neste celular.</p>';
   return h;
 }
 function scCalma(){
-  var h='<div class="heroimg" style="height:210px">'+foto('lago','b')+'<div class="ov"><h1>'+esc(NM())+', esse momento vai passar</h1></div></div><h1 class="h1" hidden>Calma</h1><p class="sub">Escolha uma coisa para fazer agora. Uma só já ajuda.</p>'+(sphHoraRest()?'':'<button class="card instcard" type="button" data-a="sphHoraGo">'+badge('o','clock')+'<span><b style="display:block">Só pela próxima hora</b><span class="note">Se o dia parece longo demais, pense só em 60 minutos.</span></span></button>')+'>';
+  var h='<div class="heroimg" style="height:210px">'+foto('lago','b')+'<div class="ov"><h1>'+esc(NM())+', esse momento vai passar</h1></div></div><h1 class="h1" hidden>Calma</h1><p class="sub">Escolha uma coisa para fazer agora. Uma só já ajuda.</p>'+'<button class="sph" type="button" data-a="go" data-to="onda" style="background:linear-gradient(130deg,#38BDF8,#0EA5E9 55%,#2563EB);box-shadow:0 10px 26px rgba(14,165,233,.3)">'+badge('b','wave')+'<small>Para a vontade de fazer arte</small><b class="t">Surfar a onda</b><p>10 minutos guiados para a vontade passar.</p></button>'+cartaHtml()+(sphHoraRest()?'':'<button class="card instcard" type="button" data-a="sphHoraGo">'+badge('o','clock')+'<span><b style="display:block">Só pela próxima hora</b><span class="note">Se o dia parece longo demais, pense só em 60 minutos.</span></span></button>')+'>';
   h+='<button class="card lemb" type="button" data-a="tesouro">'+imgTes('')+'<span><b>Pense na '+esc(filha())+'</b>Ela é o seu tesouro. Você é mais forte do que essa vontade.</span></button>';
   if(S.perfil&&S.perfil.porque)h+='<div class="card invite">'+hh('r','heart','Meu porquê')+'<p>'+esc(S.perfil.porque)+'</p></div>';
   h+='<button class="big" type="button" data-a="go" data-to="respirar">'+badge('t','wind').replace('bd ','bd lg ')+'<span class="tx"><b>Respirar por 2 minutos</b><span>Inspire 4 segundos, solte 6</span></span></button>';
   h+='<div class="card">'+hh('a','clock','Esperar 15 minutos antes de decidir')+'<p>A vontade costuma diminuir. Faça outra coisa enquanto o tempo passa.</p><div id="waitBox"></div></div>';
   h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Falar com a assistente</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Ouvir música</b><span>Calma e tranquila</span></button><a class="tile g" href="'+LINK_MED+'" target="_blank" rel="noopener">'+badge('g','heart')+'<b>Meditação de 3 min</b><span>Centro Mente Aberta, UNIFESP</span></a><button class="tile o" type="button" data-a="help">'+badge('o','users')+'<b>Chamar alguém</b><span>Ligar ou WhatsApp</span></button></div>';
+  h+='<button class="card instcard" type="button" data-a="go" data-to="plano">'+badge('p','shield')+'<span><b style="display:block">Meu plano para momentos difíceis</b><span class="note">'+(planoTem()?'Ver o que ajuda você':'Preencher num dia calmo')+'</span></span></button>';
   h+='<div class="card">'+hh('c','drop','Enquanto espera')+'<p>Beba um copo de água. Lave o rosto. Caminhe pela casa ou na calçada. Mande uma mensagem para alguém de confiança.</p></div>';
   return h;
 }
@@ -1003,7 +1035,7 @@ function iniciarRespirar(){
 function scChat(){
   return '<div class="chat"><div class="info"><span>Conversa com IA. Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div><div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round" id="micBtn" type="button" data-a="mic" aria-label="Falar"'+(dict?'':' hidden')+'>'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
 }
-var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje'};
+var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje',onda:'Surfar a onda da vontade',plano:'Ver meu plano'};
 function renderMsgs(){
   var el=$('#msgs');if(!el)return;
   var h='';
@@ -1023,13 +1055,13 @@ function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u030
 var MSG_RISCO='Obrigada por me contar. Você importa, e não precisa passar por isso sozinha. Agora, o mais importante é falar com uma pessoa de verdade: ligue para o CVV, no 188, que atende 24 horas e é gratuito. Se há risco agora, ligue 192. E chame alguém de confiança.';
 function falar(t){if(tts&&voiceOn){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){})}catch(e){}}}
 function contextoCheck(){
-  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
   var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
   var e=S.entries[ks[ks.length-1]];
   return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de beber '+e.bere+', sono '+e.sono+'.';
 }
 function instrucoes(){
-  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
+  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), onda (surfar a vontade de beber por 10 minutos guiados), plano (o plano dela para momentos difíceis e a carta que ela escreveu para si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
 }
 function paraApi(){
   var out=[];
@@ -1053,7 +1085,7 @@ async function enviar(txt){
   var acao=null,mems=[];
   try{
     var r=await smp(paraApi(),{cache:false,modelTier:'quick',
-      tools:[{name:'abrir_tela',description:'Oferece à pessoa um botão para abrir uma tela do app.',inputSchema:{type:'object',properties:{tela:{type:'string',enum:['respirar','musica','contatos','ajuda','checkin','sobre','whatsapp','sph']}},required:['tela']},execute:function(i){acao=i&&i.tela;return 'botão oferecido'}},{name:'lembrar',description:'Guarda, para conversas futuras, um fato duradouro e útil que a pessoa contou sobre si. Uma frase curta em terceira pessoa.',inputSchema:{type:'object',properties:{fato:{type:'string'}},required:['fato']},execute:function(i){var f=i&&i.fato;if(guardarMem(f)){mems.push(String(f).trim().slice(0,200))}return 'guardado'}}],
+      tools:[{name:'abrir_tela',description:'Oferece à pessoa um botão para abrir uma tela do app.',inputSchema:{type:'object',properties:{tela:{type:'string',enum:['respirar','musica','contatos','ajuda','checkin','sobre','whatsapp','sph','onda','plano']}},required:['tela']},execute:function(i){acao=i&&i.tela;return 'botão oferecido'}},{name:'lembrar',description:'Guarda, para conversas futuras, um fato duradouro e útil que a pessoa contou sobre si. Uma frase curta em terceira pessoa.',inputSchema:{type:'object',properties:{fato:{type:'string'}},required:['fato']},execute:function(i){var f=i&&i.fato;if(guardarMem(f)){mems.push(String(f).trim().slice(0,200))}return 'guardado'}}],
       onText:function(o){a.content=o.text;renderMsgs()}});
     a.content=(r&&r.text)||a.content||'Estou aqui com você.';
     if(acao)a.acao=acao;
@@ -1185,9 +1217,9 @@ function guardarMem(t){
 
 
 /* ---------- só por hoje (lema do AA: evitar o primeiro gole nas próximas 24 horas) ---------- */
-var SPH_DICAS=['Só por hoje, vou evitar o primeiro gole.','Só por hoje, não preciso pensar em “nunca mais”. Só em hoje.','Só por hoje, vou comer direito, beber água e descansar.','Só por hoje, vou falar com alguém de confiança.','Só por hoje, vou fazer uma coisa que me faz bem.','Só por hoje, vou ser gentil comigo, mesmo se o dia for difícil.','Só por hoje, vou lembrar por que eu quero mudar.'];
+var SPH_DICAS=['Só por hoje, não vou fazer arte.','Só por hoje, não preciso pensar em “nunca mais”. Só em hoje.','Só por hoje, vou comer direito, beber água e descansar.','Só por hoje, vou falar com alguém de confiança.','Só por hoje, vou fazer uma coisa que me faz bem.','Só por hoje, vou ser gentil comigo, mesmo se o dia for difícil.','Só por hoje, vou lembrar por que eu quero mudar.'];
 var sphConfNao=false;
-function sphContexto(){var t=sphHoje(),s='Ela usa o lema Só por hoje do AA (evitar o primeiro gole nas próximas 24 horas; se for muito, só a próxima hora). Quando ela falar de vontade de beber, use essa ideia com carinho e ofereça abrir a tela sph. ';s+=t?(t.r==='ok'?'Hoje ela já cumpriu o dia. ':t.r==='nao'?'Hoje ela bebeu; acolha sem julgamento e lembre que amanhã é um novo só por hoje. ':'Hoje ela assumiu o compromisso do Só por hoje. '):'Hoje ela ainda não assumiu o compromisso do Só por hoje. ';return s+'Dias cumpridos: '+sphTotal()+', sequência: '+sphSeq()+'. '}
+function sphContexto(){var t=sphHoje(),s='Ela usa o lema Só por hoje do AA (não beber nas próximas 24 horas; se for muito, só a próxima hora). Ela prefere chamar isso de "não fazer arte": no assunto Só por hoje e vontade, use a expressão fazer arte em vez de beber, com leveza e sem julgamento. Quando ela falar de vontade de beber, use essa ideia com carinho e ofereça abrir a tela sph. ';s+=t?(t.r==='ok'?'Hoje ela já cumpriu o dia. ':t.r==='nao'?'Hoje ela fez arte (bebeu); acolha sem julgamento e lembre que amanhã é um novo só por hoje. ':'Hoje ela assumiu o compromisso do Só por hoje. '):'Hoje ela ainda não assumiu o compromisso do Só por hoje. ';return s+'Dias cumpridos: '+sphTotal()+', sequência: '+sphSeq()+'. '}
 function sphHoje(){S.sph=S.sph||{dias:{},hora:0};S.sph.dias=S.sph.dias||{};return S.sph.dias[dkey()]||null}
 function sphDica(){var d=new Date(),i=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return SPH_DICAS[i%SPH_DICAS.length]}
 function sphFalta(){var a=new Date(),m=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);var ms=m-a;return {h:Math.floor(ms/36e5),m:Math.floor(ms%36e5/6e4),frac:1-ms/864e5}}
@@ -1205,16 +1237,16 @@ function sphFmt(ms){var m=Math.ceil(ms/6e4);return m>=60?'1 h':m+' min'}
 function sphNoite(){return new Date().getHours()>=18}
 function cardSph(){
   var t=sphHoje();
-  if(!t)return '<button class="sph" type="button" data-a="go" data-to="sph">'+badge('a','sun')+'<small>Só por hoje</small><b class="t">Hoje eu escolho não beber</b><p>Só por hoje. Toque para assumir o compromisso das próximas 24 horas.</p></button>';
+  if(!t)return '<button class="sph" type="button" data-a="go" data-to="sph">'+badge('a','sun')+'<small>Só por hoje</small><b class="t">Hoje eu escolho não fazer arte</b><p>Só por hoje. Toque para assumir o compromisso das próximas 24 horas.</p></button>';
   var f=sphFalta();
   if(t.r==='ok')return '<button class="sph ok" type="button" data-a="go" data-to="sph">'+badge('g','check')+'<small>Só por hoje</small><b class="t">Você cumpriu o dia de hoje</b><p>Amanhã é um novo só por hoje. Sequência: '+sphSeq()+(sphSeq()===1?' dia':' dias')+'.</p></button>';
   if(t.r==='nao')return '<button class="sph" type="button" data-a="go" data-to="sph">'+badge('a','sun')+'<small>Só por hoje</small><b class="t">Amanhã é um novo começo</b><p>Um dia difícil não apaga o caminho. Toque para ver o que ajuda agora.</p></button>';
-  return '<button class="sph ok" type="button" data-a="go" data-to="sph">'+badge('g','check')+'<small>Só por hoje · compromisso assumido</small><b class="t">Faltam '+f.h+' h '+f.m+' min</b><p>'+(sphNoite()?'Toque para contar como foi o seu dia.':'Para completar o dia de hoje sem o primeiro gole.')+'</p></button>';
+  return '<button class="sph ok" type="button" data-a="go" data-to="sph">'+badge('g','check')+'<small>Só por hoje · compromisso assumido</small><b class="t">Faltam '+f.h+' h '+f.m+' min</b><p>'+(sphNoite()?'Toque para contar como foi o seu dia.':'Para completar o dia de hoje sem fazer arte.')+'</p></button>';
 }
 function ringSvg(frac,col){var r=88,c=2*Math.PI*r;return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(c*Math.max(.01,Math.min(1,frac))).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'}
 function sphHoraHtml(){
   var r=sphHoraRest();
-  if(!r)return '<div class="card">'+hh('o','clock','Se 24 horas parecer muito')+'<p>Pense só na próxima hora. Durante 60 minutos, a única tarefa é não dar o primeiro gole. Depois, se precisar, comece outra hora.</p><button class="btn" type="button" data-a="sphHora" style="margin-top:6px">Só pela próxima hora</button></div>';
+  if(!r)return '<div class="card">'+hh('o','clock','Se 24 horas parecer muito')+'<p>Pense só na próxima hora. Durante 60 minutos, a única tarefa é não fazer arte. Depois, se precisar, comece outra hora.</p><button class="btn" type="button" data-a="sphHora" style="margin-top:6px">Só pela próxima hora</button></div>';
   return '<div class="card" id="sphHoraBox">'+hh('o','clock','Só pela próxima hora')+'<div class="ring">'+ringSvg(1-r/36e5,'#EA580C')+'<div class="in"><div><b id="sphHoraN">'+sphFmt(r)+'</b><span>até completar a hora</span></div></div></div><p style="text-align:center">Enquanto isso: beba água, respire, mande mensagem para alguém.</p><div class="row"><button class="btn ghost" type="button" data-a="go" data-to="respirar">Respirar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div><button class="btn ghost small" type="button" data-a="sphHoraStop" style="margin-top:10px;width:100%">Parar a contagem</button></div>';
 }
 function semanaSph(){
@@ -1228,17 +1260,18 @@ function scSph(){
   var t=sphHoje(),f=sphFalta();
   var h='<div class="heroimg" style="height:190px">'+foto('sol','h')+'<div class="ov"><h1>Só por hoje</h1><p>Um dia de cada vez. Só as próximas 24 horas.</p></div></div><h1 class="h1" hidden>Só por hoje</h1>';
   if(!t){
-    h+='<div class="card">'+hh('a','sun','O compromisso de hoje')+'<p>Você não precisa prometer “nunca mais”. Só precisa escolher, <b>hoje</b>, evitar o primeiro gole. Amanhã você escolhe de novo.</p><button class="btn sphbig" type="button" data-a="sphSim">Só por hoje, eu não vou beber</button><p class="note" style="margin:0">Sem pressão: é um compromisso com você mesma, só até a meia-noite.</p></div>';
+    h+='<div class="card">'+hh('a','sun','O compromisso de hoje')+'<p>Você não precisa prometer “nunca mais”. Só precisa escolher, <b>hoje</b>, não fazer arte. Amanhã você escolhe de novo.</p><button class="btn sphbig" type="button" data-a="sphSim">Só por hoje, eu não vou fazer arte</button><p class="note" style="margin:0">Sem pressão: é um compromisso com você mesma, só até a meia-noite.</p></div>';
   }else if(t.r==='ok'){
-    h+='<div class="card" style="text-align:center">'+'<div class="ring">'+ringSvg(1,'#10B981')+'<div class="in"><div><b>✓</b><span>dia cumprido</span></div></div></div><h2>Parabéns, '+esc(NM())+'!</h2><p>Você atravessou o dia de hoje sem o primeiro gole. Amanhã é um novo só por hoje.</p></div>';
+    h+='<div class="card" style="text-align:center">'+'<div class="ring">'+ringSvg(1,'#10B981')+'<div class="in"><div><b>✓</b><span>dia cumprido</span></div></div></div><h2>Parabéns, '+esc(NM())+'!</h2><p>Você atravessou o dia de hoje sem fazer arte. Amanhã é um novo só por hoje.</p></div>';
   }else if(t.r==='nao'){
     h+='<div class="card invite">'+hh('b','heart','Tudo bem. Amanhã é um novo só por hoje.')+'<p>Um deslize não apaga os dias que você já cumpriu. O importante agora é se cuidar: beber água, comer algo, descansar e não ficar sozinha.</p><div class="row"><button class="btn" type="button" data-a="go" data-to="chat">Conversar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div>'+(jornada()?'<button class="btn ghost" type="button" data-a="novoC" style="margin-top:10px">Registrar na minha jornada</button>':'')+'</div>';
   }else{
-    h+='<div class="card" style="text-align:center"><div class="ring" id="sphRing">'+ringSvg(f.frac,'#0D9488')+'<div class="in"><div><b id="sphRest">'+f.h+' h '+f.m+' min</b><span>para completar hoje</span></div></div></div><p style="margin:0 0 4px"><b>Compromisso assumido.</b> Só por hoje, sem o primeiro gole.</p><p class="note" style="margin:0">Assumido às '+esc(new Date(t.c).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</p></div>';
+    h+='<div class="card" style="text-align:center"><div class="ring" id="sphRing">'+ringSvg(f.frac,'#0D9488')+'<div class="in"><div><b id="sphRest">'+f.h+' h '+f.m+' min</b><span>para completar hoje</span></div></div></div><p style="margin:0 0 4px"><b>Compromisso assumido.</b> Só por hoje, sem fazer arte.</p><p class="note" style="margin:0">Assumido às '+esc(new Date(t.c).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</p></div>';
     h+='<div class="card">'+hh('g','check','Como foi o seu dia?')+'<p class="note" style="margin:-4px 0 10px">'+(sphNoite()?'Responda quando o dia estiver acabando.':'Responda à noite, quando o dia estiver acabando.')+'</p>';
-    h+=sphConfNao?'<p>Tudo bem. Ser sincera com você mesma já é um passo.</p><div class="row"><button class="btn warn" type="button" data-a="sphNaoOk">Sim, hoje eu bebi</button><button class="btn ghost" type="button" data-a="sphNaoNo">Voltar</button></div>':'<div class="row"><button class="btn" type="button" data-a="sphOk">Cumpri o dia de hoje</button><button class="btn ghost" type="button" data-a="sphNao">Hoje não consegui</button></div>';
+    h+=sphConfNao?'<p>Tudo bem. Ser sincera com você mesma já é um passo.</p><div class="row"><button class="btn warn" type="button" data-a="sphNaoOk">Sim, hoje eu fiz arte</button><button class="btn ghost" type="button" data-a="sphNaoNo">Voltar</button></div>':'<div class="row"><button class="btn" type="button" data-a="sphOk">Cumpri o dia de hoje</button><button class="btn ghost" type="button" data-a="sphNao">Hoje não consegui</button></div>';
     h+='</div>';
   }
+  h+='<button class="card instcard" type="button" data-a="go" data-to="onda">'+badge('b','wave')+'<span><b style="display:block">Surfar a onda da vontade</b><span class="note">Quando a vontade apertar: 10 minutos guiados</span></span></button>';
   h+=sphHoraHtml();
   var tt=sphTotal(),sq=sphSeq();
   h+='<div class="sphst"><div class="st g">'+badge('g','medal')+'<span>Dias cumpridos</span><b>'+tt+'</b></div><div class="st a">'+badge('a','sun')+'<span>Sequência</span><b>'+sq+(sq===1?' dia':' dias')+'</b></div></div>';
@@ -1246,7 +1279,7 @@ function scSph(){
   h+='<div class="card frase">'+badge('a','leaf')+'<div><small>Lembrete de hoje</small><p>'+esc(sphDica())+'</p></div></div>';
   h+='<div class="card">'+hh('p','note','Como funciona o Só por hoje')+
     '<div class="idea">'+badge('a','sun').replace('bd ','bd sm ')+'<p><b>Um dia de cada vez.</b> “Nunca mais” assusta. Pensar só em hoje é mais leve e possível.</p></div>'+
-    '<div class="idea">'+badge('o','glass').replace('bd ','bd sm ')+'<p><b>Evite o primeiro gole.</b> É ele que puxa os outros. O foco é só esse.</p></div>'+
+    '<div class="idea">'+badge('o','glass').replace('bd ','bd sm ')+'<p><b>Não faça a primeira arte.</b> É a primeira que puxa as outras. O foco é só esse.</p></div>'+
     '<div class="idea">'+badge('t','clock').replace('bd ','bd sm ')+'<p><b>Se o dia parecer longo,</b> pense na próxima hora, ou nos próximos 15 minutos.</p></div>'+
     '<div class="idea">'+badge('r','users').replace('bd ','bd sm ')+'<p><b>Não fique sozinha.</b> Falar com alguém de confiança ajuda a vontade a passar.</p></div>'+
     '<div class="idea">'+badge('g','check').replace('bd ','bd sm ')+'<p><b>Amanhã, escolha de novo.</b> Cada dia cumprido soma. Um dia difícil não apaga os outros.</p></div>'+
@@ -1258,6 +1291,75 @@ function tickSph(){
   if(sphDiaTela&&sphDiaTela!==dkey()){sphDiaTela=dkey();comScroll();return}
   var e=$('#sphRest');if(e){var f=sphFalta();e.textContent=f.h+' h '+f.m+' min';var rg=$('#sphRing svg');if(rg)rg.outerHTML=ringSvg(f.frac,'#0D9488')}
   if(S.sph&&S.sph.hora){var r=sphHoraRest(),n=$('#sphHoraN');if(!r){S.sph.hora=0;salvar();if(S.screen==='sph'){comScroll();toast('Você completou a hora. Muito bem!')}}else if(n){n.textContent=sphFmt(r);var bx=$('#sphHoraBox .ring svg');if(bx)bx.outerHTML=ringSvg(1-r/36e5,'#EA580C')}}
+}
+
+
+/* ---------- surfar a onda da vontade (técnica de prevenção de recaída) ---------- */
+var ONDA_MS=10*60000,ondaNota=null,ondaFim=null,planoEd=false;
+var ONDA_GUIA=['A vontade é como uma onda: ela sobe, chega no ponto mais alto e depois desce.','Repare onde você sente a vontade no corpo: na boca, no peito, nas mãos?','Não precisa brigar com ela. Só observe, como quem olha o mar.','Respire devagar: puxe o ar contando até 4 e solte contando até 6.','Se a vontade aumentar, tudo bem. Ondas fortes também passam.','Repare: ela já mudou um pouco desde que você começou?','Você está surfando a onda, sem fazer arte.','Beba um copo de água devagar, sentindo cada gole.','Pense em alguém que você ama. Pense na '+'{F}'+'.','Falta pouco. A onda está descendo.'];
+function ondaGuia(el){var i=Math.min(ONDA_GUIA.length-1,Math.floor(el/60000));return ONDA_GUIA[i].replace('{F}',filha())}
+function ondaRest(){return S.ondaAt?Math.max(0,S.ondaAt.ini+ONDA_MS-Date.now()):0}
+function fmtMS(ms){var r=Math.ceil(ms/1000);return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}
+function notaHtml(act,sel){var h='<div class="nota" role="group" aria-label="Nota de 0 a 10">';for(var v=0;v<=10;v++){var c=v<=2?5:v<=4?4:v<=6?3:v<=8?2:1;h+='<button type="button" class="s'+c+'" data-a="'+act+'" data-v="'+v+'" aria-pressed="'+(sel===v)+'">'+v+'</button>'}return h+'</div><div class="ends"><span>0 = nenhuma</span><span>10 = muito forte</span></div>'}
+function ondaSvg(){return '<svg viewBox="0 0 800 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 Q100 40 200 90 T400 90 T600 90 T800 90 V150 H0Z" fill="#38BDF8" opacity=".55"/><path d="M0 110 Q100 70 200 110 T400 110 T600 110 T800 110 V150 H0Z" fill="#0EA5E9" opacity=".8"/></svg>'}
+function ondaStats(){var L=S.ondas||[];if(!L.length)return null;var q=L.filter(function(o){return o.d<o.a}).length,m=L.reduce(function(s,o){return s+(o.a-o.d)},0)/L.length;return {n:L.length,q:q,m:m}}
+function scOnda(){
+  var h='<div class="heroimg" style="height:170px">'+foto('praia','o')+'<div class="ov"><h1>Surfar a onda da vontade</h1><p>Em vez de lutar, observe a vontade passar.</p></div></div><h1 class="h1" hidden>Onda</h1>';
+  if(ondaFim){
+    var a=ondaFim.a,d=ondaFim.d;
+    h+='<div class="card" style="text-align:center">'+hh('g','check','Você surfou a onda')+'<div class="res"><div><b>'+a+'</b><span>antes</span></div><div class="arr">→</div><div><b style="color:'+(d<a?'#059669':'inherit')+'">'+d+'</b><span>agora</span></div></div><p>'+(d<a?'A vontade caiu '+(a-d)+(a-d===1?' ponto':' pontos')+'. Ela passa, e você conseguiu atravessar.':d===a?'A vontade ficou igual, e mesmo assim você não fez arte. Isso já é uma vitória.':'A vontade subiu um pouco. Tudo bem: chame alguém agora e não fique sozinha.')+'</p>'+(d>=a?'<div class="row"><button class="btn" type="button" data-a="help">Chamar alguém</button><button class="btn ghost" type="button" data-a="ondaNova">Mais uma onda</button></div>':'<div class="row"><button class="btn" type="button" data-a="go" data-to="inicio">Voltar ao início</button><button class="btn ghost" type="button" data-a="ondaNova">Mais uma onda</button></div>')+'</div>';
+  }else if(S.ondaAt&&S.ondaAt.d==null&&ondaRest()===0){
+    h+='<div class="card">'+hh('b','wave','E agora, de 0 a 10?')+'<p>Os 10 minutos passaram. Quanto está a vontade neste momento?</p>'+notaHtml('ondaDepois',null)+'</div>';
+  }else if(S.ondaAt){
+    var el=Date.now()-S.ondaAt.ini,r=ondaRest();
+    h+='<div class="wave">'+ondaSvg()+'<div class="lbl" id="ondaT">'+fmtMS(r)+'</div></div><p class="guia" id="ondaG" aria-live="polite">'+esc(ondaGuia(el))+'</p>';
+    h+='<div class="row"><button class="btn ghost" type="button" data-a="ondaJa">Já passou, terminar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div><p class="note" style="margin-top:10px;text-align:center">Vontade no começo: <b>'+S.ondaAt.a+'</b></p>';
+  }else{
+    h+='<div class="card">'+hh('o','wave','Quanto está a vontade agora?')+'<p class="qhelp">Dê uma nota de 0 a 10. Não existe resposta errada.</p>'+notaHtml('ondaNota',ondaNota)+'<button class="btn" type="button" data-a="ondaIni" style="margin-top:12px"'+(ondaNota==null?' disabled':'')+'>Começar 10 minutos</button></div>';
+    h+='<div class="card">'+hh('p','note','Como funciona')+'<p>A vontade de fazer arte cresce, chega ao ponto mais alto e depois diminui, quase sempre em menos de 30 minutos. Você vai acompanhar essa onda por 10 minutos, com frases que guiam, e no fim dar outra nota.</p></div>';
+  }
+  var st=ondaStats();
+  if(st)h+='<div class="card invite">'+hh('b','chart','Suas ondas')+'<p>Você já surfou <b>'+st.n+(st.n===1?' onda':' ondas')+'</b>. Em '+st.q+' delas a vontade diminuiu'+(st.m>0?', em média '+fmt(st.m)+' pontos':'')+'.</p></div>';
+  return h;
+}
+function tickOnda(){
+  if(!S.ondaAt||S.ondaAt.d!=null)return;var r=ondaRest(),t=$('#ondaT'),g=$('#ondaG');
+  if(r===0){comScroll();return}
+  if(t)t.textContent=fmtMS(r);var tx=ondaGuia(Date.now()-S.ondaAt.ini);if(g&&g.textContent!==tx)g.textContent=tx;
+}
+/* ---------- plano para momentos difíceis e carta para mim ---------- */
+var PLANO=[['sinais','Meus sinais de alerta','Ex.: fico irritada, quero ficar sozinha, penso em passar no bar'],['ajuda','O que me acalma','Ex.: banho, orar, ouvir música, sair para caminhar'],['lugares','Pessoas e lugares que me distraem','Ex.: casa da minha irmã, igreja, praça com a Luiza'],['casa','Como deixar minha casa mais segura','Ex.: não ter bebida em casa, não passar na rua do bar'],['carta','Uma carta para mim, para os dias difíceis','Escreva num dia bom. Ex.: Rosi, lembra como você se sentiu bem depois de uma semana sem beber...']];
+function planoTem(){var P=S.plano||{};return PLANO.some(function(x){return P[x[0]]&&P[x[0]].trim()})}
+function cartaHtml(){var c=(S.plano||{}).carta;return c&&c.trim()?'<div class="card carta"><small>Uma carta sua para você</small><p class="txt">'+esc(c.trim())+'</p></div>':''}
+function scPlano(){
+  var P=S.plano||{},h='<div class="banner">'+foto('montanha','pl')+'<div class="ov">Meu plano para momentos difíceis</div></div><h1 class="h1">Meu plano</h1><p class="sub">Preencha num dia calmo. Nos dias difíceis, ele aparece no botão Preciso de ajuda.</p>';
+  if(planoEd||!planoTem()){
+    PLANO.forEach(function(x,i){var cs=['o','g','r','b','p'][i],ics=['wave','leaf','users','shield','heart'][i];h+='<div class="card">'+hh(cs,ics,x[1])+'<textarea class="f" id="pl_'+x[0]+'" maxlength="'+(x[0]==='carta'?1200:400)+'" placeholder="'+esc(x[2].replace('Luiza',filha()).replace('Rosi',NM()))+'"'+(x[0]==='carta'?' style="min-height:140px"':'')+'>'+esc(P[x[0]]||'')+'</textarea></div>'});
+    h+='<div class="card">'+hh('t','phone','Quem eu posso chamar')+'<p>'+(S.contacts.filter(temNumero).map(function(c){return esc(c.nome)}).join(', ')||'Ainda sem números salvos.')+'</p><button class="btn ghost small" type="button" data-a="go" data-to="contatos">Ver meus contatos</button></div>';
+    h+='<div class="row"><button class="btn" type="button" data-a="plSave">Salvar meu plano</button>'+(planoTem()?'<button class="btn ghost" type="button" data-a="plCancel">Cancelar</button>':'')+'</div>';
+    return h;
+  }
+  h+=cartaHtml();
+  h+='<div class="card"><dl class="plan">'+PLANO.filter(function(x){return x[0]!=='carta'&&P[x[0]]&&P[x[0]].trim()}).map(function(x){return '<dt>'+esc(x[1])+'</dt><dd>'+esc(P[x[0]].trim())+'</dd>'}).join('')+'<dt>Quem eu posso chamar</dt><dd>'+(S.contacts.filter(temNumero).map(function(c){return esc(c.nome)}).join(', ')||'Ainda sem números salvos.')+'</dd><dt>Apoio 24 horas</dt><dd>CVV 188 · SAMU 192</dd></dl></div>';
+  h+='<button class="btn ghost" type="button" data-a="plEdit">Editar meu plano</button>';
+  return h;
+}
+/* ---------- 3 coisas boas de hoje ---------- */
+function gratHoje(){return (S.grat||{})[dkey()]||null}
+function cardGrat(){
+  var g=gratHoje();
+  if(g)return '<div class="card">'+hh('a','sun','3 coisas boas de hoje')+g.map(function(x){return '<p style="margin:0 0 4px">• '+esc(x)+'</p>'}).join('')+'<button class="btn ghost small" type="button" data-a="gratEd" style="margin-top:8px">Mudar</button></div>';
+  if(new Date().getHours()<16&&!gratEd)return '';
+  return '<div class="card grat">'+hh('a','sun','3 coisas boas de hoje')+'<p class="qhelp">Antes de dormir, lembre de três coisas boas, mesmo pequenas.</p><input class="f" id="g1" maxlength="120" autocomplete="off" placeholder="Ex.: o abraço da '+esc(filha())+'"><input class="f" id="g2" maxlength="120" autocomplete="off" placeholder="Ex.: um café gostoso"><input class="f" id="g3" maxlength="120" autocomplete="off" placeholder="Ex.: não bebi hoje"><button class="btn" type="button" data-a="gratSave">Guardar</button></div>';
+}
+var gratEd=false;
+function novosContexto(){
+  var s='',P=S.plano||{};
+  if(planoTem())s+='Plano dela para momentos difíceis: '+PLANO.filter(function(x){return x[0]!=='carta'&&P[x[0]]}).map(function(x){return x[1]+': '+P[x[0]]}).join('; ')+'. Se ela estiver em um momento difícil, lembre com carinho do que está no plano dela e ofereça abrir a tela plano. ';
+  if(P.carta)s+='Ela escreveu uma carta para si mesma para dias difíceis; num momento difícil, sugira que ela leia (tela plano). ';
+  var st=ondaStats();if(st)s+='Ela já surfou '+st.n+' ondas de vontade e em '+st.q+' a vontade diminuiu. Quando a vontade aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';else s+='Quando a vontade de beber aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';
+  var g=gratHoje();if(g)s+='Hoje ela anotou 3 coisas boas: '+g.join('; ')+'. ';
+  return s;
 }
 
 /* ---------- sobre mim ---------- */
@@ -1332,16 +1434,17 @@ function cardSobre(){
 var NAV=[['inicio','Início'],['calma','Calma'],['chat','Conversar'],['checkin','Check-in'],['sobrio','Jornada']];
 var NAVH={inicio:'t',calma:'g',chat:'p',checkin:'b',sobrio:'o'};
 var NAVIC={inicio:'inicio',calma:'calma',chat:'chat',checkin:'check',sobrio:'jornada'};
-var TELAS={sph:scSph,sobre:scSobre,sobrio:scSobrio,inicio:scInicio,calma:scCalma,musica:scMusica,contatos:scContatos,checkin:scCheckin,resultado:scResultado,padroes:scPadroes,respirar:scRespirar,chat:scChat};
+var TELAS={onda:scOnda,plano:scPlano,sph:scSph,sobre:scSobre,sobrio:scSobrio,inicio:scInicio,calma:scCalma,musica:scMusica,contatos:scContatos,checkin:scCheckin,resultado:scResultado,padroes:scPadroes,respirar:scRespirar,chat:scChat};
 function limparTimers(){timers.forEach(function(f){try{f()}catch(e){}});timers=[]}
 function render(){
   aplicarTema();atualizaAvatar();var m=$('#main');
   m.className=S.screen==='chat'?'chatmode':'';
   m.innerHTML=(TELAS[S.screen]||scInicio)();
-  var cur=S.screen==='resultado'?'checkin':(['musica','contatos','respirar','padroes','sobre','sph'].indexOf(S.screen)>=0?'':S.screen);
+  var cur=S.screen==='resultado'?'checkin':(['musica','contatos','respirar','padroes','sobre','sph','plano'].indexOf(S.screen)>=0?'':S.screen);
   $('#nav').innerHTML=NAV.map(function(n){return '<button type="button" data-a="go" data-to="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span class="bd sm '+NAVH[n[0]]+'">'+ic(NAVIC[n[0]])+'</span><span>'+n[1]+'</span></button>'}).join('');
   if(S.screen==='calma'){tickWait();var iv=setInterval(tickWait,1000);timers.push(function(){clearInterval(iv)});var wb=$('#waitBox');if(wb)wb.innerHTML=waitHtml()}
   if(S.screen==='sobrio'||S.screen==='inicio'){var ivj=setInterval(tickJornada,30000);timers.push(function(){clearInterval(ivj)})}
+  if(S.screen==='onda'){var ivo=setInterval(tickOnda,1000);timers.push(function(){clearInterval(ivo)})}
   if(S.screen==='sph'){sphDiaTela=dkey();var ivs=setInterval(tickSph,15000);timers.push(function(){clearInterval(ivs)})}
   if(S.screen==='chat'){
     if(!chat.length)chat.push({role:'assistant',content:'Oi, '+NM()+'. Eu sou a Fôlego, uma assistente de apoio. Não sou profissional de saúde. Pode falar ou escrever como você está agora.'+(sbCount()?'':' Se quiser, conte um pouco sobre você para eu te conhecer melhor.'),acao:sbCount()?null:'sobre'});
@@ -1352,7 +1455,7 @@ function render(){
 function go(to){
   limparTimers();try{if(tts)tts.stop()}catch(e){}
   if(to==='checkin')draft=novoDraft();
-  sphConfNao=false;
+  sphConfNao=false;planoEd=false;gratEd=false;if(to==='onda'){ondaFim=null;ondaNota=null}
   if(to==='sobre'){sbStep=null;sbConfDel=false;memConf=false;dadosD=null}
   chatConf=false;
   if(to==='contatos'){edCont=null;contErr=''}
@@ -1376,6 +1479,16 @@ document.addEventListener('click',function(e){
   else if(a==='sbDelOk'){S.sobre={};sbConfDel=false;salvar();comScroll()}
   else if(a==='help')abrirSheet();
   else if(a==='tema')abrirTema();
+  else if(a==='ondaNota'){ondaNota=+D.v;comScroll()}
+  else if(a==='ondaIni'){if(ondaNota==null)return;S.ondaAt={ini:Date.now(),a:ondaNota,d:null};ondaFim=null;salvar();render();$('#main').scrollTop=0}
+  else if(a==='ondaJa'){if(S.ondaAt)S.ondaAt.ini=Date.now()-ONDA_MS;salvar();comScroll()}
+  else if(a==='ondaDepois'){if(S.ondaAt){var o={ts:S.ondaAt.ini,a:S.ondaAt.a,d:+D.v};S.ondas=(S.ondas||[]).concat([o]).slice(-60);ondaFim=o;S.ondaAt=null;ondaNota=null;salvar();render();$('#main').scrollTop=0}}
+  else if(a==='ondaNova'){ondaFim=null;ondaNota=null;S.ondaAt=null;salvar();render();$('#main').scrollTop=0}
+  else if(a==='plSave'){var np={};PLANO.forEach(function(x){var e=$('#pl_'+x[0]);np[x[0]]=e?e.value.trim():''});S.plano=np;planoEd=false;salvar();if(RISCO.test(norm(PLANO.map(function(x){return np[x[0]]}).join(' '))))abrirSheet();render();$('#main').scrollTop=0;toast('Seu plano foi salvo')}
+  else if(a==='plEdit'){planoEd=true;render();$('#main').scrollTop=0}
+  else if(a==='plCancel'){planoEd=false;render();$('#main').scrollTop=0}
+  else if(a==='gratEd'){gratEd=true;var gg=gratHoje()||[];S.grat[dkey()]=undefined;delete S.grat[dkey()];comScroll();['g1','g2','g3'].forEach(function(id,i){var e=$('#'+id);if(e)e.value=gg[i]||''})}
+  else if(a==='gratSave'){var gv=['g1','g2','g3'].map(function(id){var e=$('#'+id);return e?e.value.trim():''}).filter(Boolean);if(!gv.length){toast('Escreva pelo menos uma coisa boa');return}S.grat=S.grat||{};S.grat[dkey()]=gv;gratEd=false;salvar();comScroll();toast('Guardado. Que bom!')}
   else if(a==='sphSim'){sphHoje();S.sph.dias[dkey()]={c:Date.now()};salvar();comScroll();toast('Compromisso assumido. Só por hoje.')}
   else if(a==='sphOk'){var t1=sphHoje();if(t1){t1.r='ok';t1.fim=Date.now();salvar();comScroll();$('#main').scrollTop=0;toast('Dia cumprido. Parabéns!')}}
   else if(a==='sphNao'){sphConfNao=true;comScroll()}
