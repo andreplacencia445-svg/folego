@@ -573,7 +573,13 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+var VERSAO='202612202141',swReg=null;
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
+function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
+function checaVersao(){if(!navigator.onLine)return;fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===VERSAO)return;if(swReg)swReg.update().catch(function(){});var ae=document.activeElement,digitando=ae&&/INPUT|TEXTAREA/.test(ae.tagName);var ja=null;try{ja=sessionStorage.getItem('folego-rl')}catch(e){}if(!digitando&&ja!==j.v){try{sessionStorage.setItem('folego-rl',j.v)}catch(e){}setTimeout(function(){location.reload()},400)}else bannerNovo()}).catch(function(){})}
+window.addEventListener('load',function(){setTimeout(checaVersao,1500)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersao()});
+window.addEventListener('pageshow',function(e){if(e.persisted)checaVersao()});
 function instHtml(){
   var os=instOS||(ANDROID?'and':'ios');
   var SH='<span class="ico-i"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span>';
