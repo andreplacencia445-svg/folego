@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fôlego</title>
+<meta name="claude:search" content="Aplicativo de apoio no celular, com ficha de dados pessoais, memória da assistente e opção de limpar a conversa, feito para iPhone e Android, com contatos de confiança salvos e WhatsApp com mensagem pronta, personalizado com o nome e uma foto de família da usuária, que aparece em todas as telas e pode ser trocada, e com um questionário Sobre mim que ajuda a assistente a conhecê-la, para quem lida com ansiedade, depressão e vontade de beber. Tem check-in diário, tela de calma com respiração guiada, conversa por voz com assistente de IA, contatos de confiança com ligação e WhatsApp, e um botão Preciso de ajuda em todas as telas. Visual colorido, com fotos de natureza, escolha de tema claro ou escuro, ícones cheios em degradê, cartões de estatística coloridos e paisagens de natureza.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fôlego">
+<meta name="application-name" content="Fôlego">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna de celular, topo com botão de ajuda sempre visível, conteúdo rolável, navegação embaixo. */
+:root{--bg:#F7F3EC;--surface:#FFFFFF;--ink:#1E2B2A;--muted:#566361;--line:#DDD6C8;--teal:#1F5C57;--teal-ink:#1F5C57;--teal-soft:#E4EFEC;--help-bg:#FBE9E4;--help-ink:#8E2F1D;--help-line:#E8B9AD;--wa:#14693E;--c-sono:#1F5C57;--c-vont:#B5532F;--font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141C1B;--surface:#1D2827;--ink:#EAF0EE;--muted:#A7B5B2;--line:#2E3C3A;--teal:#2E7D76;--teal-ink:#8FD0C8;--teal-soft:#213533;--help-bg:#3A2420;--help-ink:#FFB4A3;--help-line:#6B3A31;--wa:#1B7F4B;--c-sono:#6FC1B8;--c-vont:#F0906A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141C1B;--surface:#1D2827;--ink:#EAF0EE;--muted:#A7B5B2;--line:#2E3C3A;--teal:#2E7D76;--teal-ink:#8FD0C8;--teal-soft:#213533;--help-bg:#3A2420;--help-ink:#FFB4A3;--help-line:#6B3A31;--wa:#1B7F4B;--c-sono:#6FC1B8;--c-vont:#F0906A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--teal-ink)}
+:focus-visible{outline:3px solid var(--teal-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.brand{font-weight:700;font-size:20px;color:var(--teal-ink);letter-spacing:.2px}
+.help{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--help-line);background:var(--help-bg);color:var(--help-ink);font-weight:700;cursor:pointer}
+.help:active{transform:scale(.97)}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+#main.chatmode{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.nav{display:flex;flex:none;border-top:1px solid var(--line);background:var(--surface);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nav button{flex:1;min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;border-radius:12px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current="page"]{color:var(--teal-ink);font-weight:700;background:var(--teal-soft)}
+</style>
+<style>
+.h1{font-size:26px;font-weight:700;line-height:1.2;margin:4px 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+.card h2{font-size:17px;margin-bottom:6px}
+.card p{margin:0 0 8px}
+.card p:last-child{margin-bottom:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;width:100%;text-align:center}
+.btn.ghost{background:transparent;color:var(--teal-ink);border-color:var(--teal-ink)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.warn{background:var(--help-bg);color:var(--help-ink);border-color:var(--help-line)}
+.btn.small{min-height:44px;width:auto;padding:8px 14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.big{display:block;width:100%;text-align:left;border:0;border-radius:20px;background:var(--teal);color:#fff;padding:18px;cursor:pointer;margin:0 0 12px;text-decoration:none}
+.big b{display:block;font-size:20px;margin-bottom:2px}
+.big span{opacity:.95}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{min-height:92px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-decoration:none;color:var(--ink)}
+.tile b{font-size:16px}
+.tile span{font-size:13px;color:var(--muted)}
+.scene{position:relative;height:150px;border-radius:20px;overflow:hidden;margin:0 0 14px;background:var(--teal-soft)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pill{display:inline-block;font-size:13px;padding:4px 10px;border-radius:12px;background:var(--teal-soft);color:var(--teal-ink);font-weight:500}
+.note{font-size:14px;color:var(--muted)}
+.invite{background:var(--teal-soft);border-color:var(--teal)}
+.crisis{background:var(--help-bg);border-color:var(--help-line);color:var(--help-ink)}
+.crisis h2,.crisis p{color:var(--help-ink)}
+.crisis .btn{border-color:var(--help-ink)}
+</style>
+<style>
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 6px}
+.scale button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;font-weight:700;cursor:pointer}
+.scale button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.pick{font-size:14px;font-weight:700;color:var(--teal-ink);min-height:20px;margin-top:4px}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+textarea.f,input.f{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px}
+textarea.f{min-height:76px;resize:vertical}
+label.l{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex:none}
+.crow{display:flex;align-items:center;gap:12px}
+.crow .t{flex:1;min-width:0}
+.crow .t b{display:block}
+.chart{display:flex;gap:6px;align-items:flex-end;height:150px;padding:0 2px;margin:10px 0 6px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars{display:flex;gap:3px;align-items:flex-end;height:112px;width:100%;justify-content:center}
+.bar{width:44%;max-width:18px;border-radius:5px 5px 0 0;min-height:3px}
+.bar.s{background:var(--c-sono)}.bar.v{background:var(--c-vont)}
+.bar.none{background:var(--line)}
+.vals{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dl{font-size:13px;font-weight:700}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<style>
+.sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(20,28,27,.55)}
+.sheet[hidden]{display:none}
+.sheet .box{width:100%;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.x{min-width:44px;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px}
+.person{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.person .btns{display:flex;gap:8px;margin-top:10px}
+.person .btns .btn{min-height:46px;padding:8px}
+.tel{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.chat .info{padding:10px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+#msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.err{background:var(--help-bg);color:var(--help-ink);border-color:var(--help-line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.composer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface);align-items:center}
+.composer input{flex:1;min-width:0;min-height:48px;border-radius:24px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px}
+.round{width:48px;height:48px;border-radius:50%;border:0;background:var(--teal);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.round svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.round.rec{background:var(--help-ink);color:#fff}
+.vt{min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px}
+.full{position:relative;margin:-16px -16px -24px;min-height:calc(100% + 40px);padding:16px 16px 24px;display:flex;flex-direction:column}
+.full>svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.full>*:not(svg){position:relative;z-index:1}
+.glass{background:color-mix(in srgb,var(--surface) 90%,transparent);border-radius:18px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.circwrap{display:grid;place-items:center;height:250px;margin:6px 0}
+.circ{width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.88);border:3px solid var(--teal);display:grid;place-items:center;text-align:center;transform:scale(.7);transition:transform 4s ease-in-out;color:#1E2B2A}
+.circ.in{transform:scale(1.15)}
+.circ.out{transform:scale(.7);transition-duration:6s}
+.circ b{font-size:22px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.jcard{display:block;width:100%;text-align:left;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:20px;padding:16px;margin:0 0 12px;cursor:pointer}
+.jcard .n{font-size:40px;font-weight:700;line-height:1.05;color:var(--teal-ink);font-variant-numeric:tabular-nums}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mk span{padding:6px 12px;border-radius:16px;border:1.5px solid var(--line);font-size:14px}
+.mk span.ok{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.big-num{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal-ink)}
+</style>
+
+
+<style>
+:root{--g-bg:#DCF5E4;--g-fg:#15803D;--b-bg:#DCEBFE;--b-fg:#1D5FBF;--p-bg:#EBE1FB;--p-fg:#6B3FC0;--o-bg:#FFE6D2;--o-fg:#B4470F;--r-bg:#FBDDE8;--r-fg:#B3245F;--a-bg:#FFF0C2;--a-fg:#8A5A00;--t-bg:#D6F1EE;--t-fg:#0F6B63}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-bg:#1D3A29;--g-fg:#7DDB9B;--b-bg:#1B2E4A;--b-fg:#8DB9F5;--p-bg:#2C2347;--p-fg:#BBA2F2;--o-bg:#44291A;--o-fg:#F5A878;--r-bg:#432033;--r-fg:#F29CBF;--a-bg:#3D3114;--a-fg:#F2CC6B;--t-bg:#17383A;--t-fg:#7FD6CC}}
+:root[data-theme="dark"]{--g-bg:#1D3A29;--g-fg:#7DDB9B;--b-bg:#1B2E4A;--b-fg:#8DB9F5;--p-bg:#2C2347;--p-fg:#BBA2F2;--o-bg:#44291A;--o-fg:#F5A878;--r-bg:#432033;--r-fg:#F29CBF;--a-bg:#3D3114;--a-fg:#F2CC6B;--t-bg:#17383A;--t-fg:#7FD6CC}
+.bd{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.bd svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bd.sm{width:34px;height:34px;border-radius:11px}.bd.sm svg{width:20px;height:20px}
+.bd.g{background:var(--g-bg);color:var(--g-fg)}.bd.b{background:var(--b-bg);color:var(--b-fg)}.bd.p{background:var(--p-bg);color:var(--p-fg)}.bd.o{background:var(--o-bg);color:var(--o-fg)}.bd.r{background:var(--r-bg);color:var(--r-fg)}.bd.a{background:var(--a-bg);color:var(--a-fg)}.bd.t{background:var(--t-bg);color:var(--t-fg)}
+.nav button .bd svg{width:20px;height:20px}
+.nav button[aria-current="page"]{background:none}
+.nav button[aria-current="page"] .bd{outline:2px solid currentColor;outline-offset:1px}
+.jcard.hero{background:linear-gradient(135deg,#0F766E,#15803D);border-color:transparent;color:#fff}
+.jcard.hero .n{color:#fff}
+.jcard .crow{gap:12px}
+.tile .bd{margin-bottom:4px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -16px 4px;padding-left:16px;padding-right:16px;scroll-snap-type:x proximity}
+.tab{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 6px;border-radius:26px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;scroll-snap-align:start}
+.tab[aria-selected="true"]{border-color:var(--teal-ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--teal-ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.st{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.st .bd{margin-bottom:6px}
+.st span{font-size:13px;color:var(--muted)}
+.st b{font-size:20px;font-variant-numeric:tabular-nums}
+.st.a{background:var(--a-bg)}.st.b{background:var(--b-bg)}.st.g{background:var(--g-bg)}.st.p{background:var(--p-bg)}.st.t{background:var(--t-bg)}.st.r{background:var(--r-bg)}
+.st span{color:var(--ink);opacity:.8}
+.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dw{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.cal .d{min-height:44px;border-radius:12px;border:1.5px solid transparent;background:var(--bg);cursor:pointer;font-weight:500;position:relative;font-variant-numeric:tabular-nums}
+.cal .d.s{background:var(--g-bg);color:var(--g-fg);font-weight:700}
+.cal .d.b{background:var(--o-bg);color:var(--o-fg);font-weight:700}
+.cal .d.s::after{content:"✓";position:absolute;right:4px;bottom:1px;font-size:10px}
+.cal .d.b::after{content:"●";position:absolute;right:4px;bottom:1px;font-size:8px}
+.cal .d.hoje{border-color:var(--teal-ink)}
+.cal .d.sel{outline:3px solid var(--teal-ink);outline-offset:1px}
+.tb{margin:10px 0}.tl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.tf{height:100%;border-radius:7px}.tf.g{background:#15803D}.tf.a{background:#D99A00}.tf.b{background:#3B82F6}.tf.o{background:#E2662B}
+.tlw{margin-top:10px}
+.ts{display:flex;gap:12px;padding:0 0 16px;position:relative;opacity:.65}
+.ts.ok{opacity:1}
+.ts:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.ts .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--surface)}
+.ts.ok .dot{background:var(--g-bg);border-color:var(--g-fg);color:var(--g-fg)}
+.ts p{margin:2px 0 0;font-size:15px}
+</style>
+
+
+<style>
+/* Visual colorido: ícones cheios em degradê, cartões coloridos, sombras suaves. */
+:root{--bg:#F3F6FB;--surface:#FFFFFF;--line:#E3E8F0;--sh:0 1px 2px rgba(20,30,60,.06),0 6px 18px rgba(20,30,60,.07);
+--G:linear-gradient(135deg,#34D399,#059669);--B:linear-gradient(135deg,#60A5FA,#2563EB);--P:linear-gradient(135deg,#A78BFA,#7C3AED);--O:linear-gradient(135deg,#FDBA74,#EA580C);--Rr:linear-gradient(135deg,#FB7185,#E11D48);--A:linear-gradient(135deg,#FCD34D,#F59E0B);--T:linear-gradient(135deg,#2DD4BF,#0D9488);--C:linear-gradient(135deg,#67E8F9,#0891B2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1522;--surface:#18202F;--line:#273246;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28)}}
+:root[data-theme="dark"]{--bg:#0F1522;--surface:#18202F;--line:#273246;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28)}
+body{font-size:16px}
+.top{background:linear-gradient(120deg,#0D9488,#2563EB);border-bottom:0;color:#fff}
+.brand{color:#fff;display:flex;align-items:center;gap:8px;font-size:21px}
+.brand .bd{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+.help{background:#fff;color:#BE123C;border:0;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.help svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{border:0;box-shadow:var(--sh);border-radius:20px}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ch h2{margin:0!important;flex:1}
+.bd{color:#fff!important;box-shadow:0 3px 8px rgba(20,30,60,.16)}
+.bd.g{background:var(--G)}.bd.b{background:var(--B)}.bd.p{background:var(--P)}.bd.o{background:var(--O)}.bd.r{background:var(--Rr)}.bd.a{background:var(--A)}.bd.t{background:var(--T)}.bd.c{background:var(--C)}
+.bd svg{stroke-width:2.1}
+.bd.lg{width:56px;height:56px;border-radius:18px}.bd.lg svg{width:30px;height:30px}
+.tile{border:0;box-shadow:var(--sh);border-radius:20px;min-height:118px;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:var(--k,#ccc);opacity:.13}
+.tile.g{--k:#10B981}.tile.b{--k:#3B82F6}.tile.p{--k:#8B5CF6}.tile.o{--k:#F97316}.tile.r{--k:#F43F5E}.tile.a{--k:#F59E0B}.tile.t{--k:#14B8A6}
+.big{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#0891B2,#2563EB);box-shadow:0 8px 22px rgba(37,99,235,.3)}
+.big .bd{background:rgba(255,255,255,.22);box-shadow:none}
+.big .tx{flex:1}
+.big.alt{background:linear-gradient(120deg,#F97316,#E11D48);box-shadow:0 8px 22px rgba(225,29,72,.28)}
+.btn{border-radius:16px}
+.btn:not(.ghost):not(.warn):not(.wa){background:linear-gradient(120deg,#0D9488,#2563EB);border-color:transparent}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.wa{background:linear-gradient(120deg,#22C55E,#15803D);border-color:transparent}
+.btn.warn{background:linear-gradient(120deg,#FB7185,#E11D48);color:#fff;border-color:transparent}
+.crisis{background:var(--r-bg);color:var(--r-fg)}
+.crisis h2,.crisis p{color:var(--ink)}
+.invite{background:var(--b-bg)}
+.jcard{border:0;box-shadow:var(--sh)}
+.jcard.hero{background:linear-gradient(130deg,#10B981,#0D9488 50%,#0891B2);box-shadow:0 10px 26px rgba(13,148,136,.32)}
+.jcard.hero .bd{background:rgba(255,255,255,.22);box-shadow:none}
+.st{border:0;color:#fff;box-shadow:var(--sh);border-radius:20px}
+.st .bd{background:rgba(255,255,255,.24)!important;box-shadow:none}
+.st span{color:#fff!important;opacity:.92}
+.st.a{background:var(--A)}.st.b{background:var(--B)}.st.g{background:var(--G)}.st.p{background:var(--P)}.st.t{background:var(--T)}.st.r{background:var(--Rr)}
+.st.a{background:linear-gradient(135deg,#F59E0B,#D97706)}
+.tab{border:0;box-shadow:var(--sh)}
+.tab[aria-selected="true"]{box-shadow:inset 0 0 0 2px var(--teal-ink),var(--sh)}
+.scene{box-shadow:var(--sh)}
+.scale button{border:0;background:var(--sc-bg);color:var(--sc-fg)}
+.scale button[aria-pressed="true"]{background:var(--sc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);transform:scale(1.06)}
+.s1{--sc:#E11D48;--sc-bg:var(--r-bg);--sc-fg:var(--r-fg)}.s2{--sc:#EA580C;--sc-bg:var(--o-bg);--sc-fg:var(--o-fg)}.s3{--sc:#D97706;--sc-bg:var(--a-bg);--sc-fg:var(--a-fg)}.s4{--sc:#0D9488;--sc-bg:var(--t-bg);--sc-fg:var(--t-fg)}.s5{--sc:#059669;--sc-bg:var(--g-bg);--sc-fg:var(--g-fg)}
+.seg button{border:0;background:var(--bg)}
+.seg button[aria-pressed="true"]{background:linear-gradient(120deg,#0D9488,#2563EB);color:#fff}
+.chip[aria-pressed="true"]{background:linear-gradient(120deg,#0D9488,#2563EB);border-color:transparent}
+.person{border:0;box-shadow:var(--sh);border-radius:20px}
+.av{border-radius:16px;box-shadow:0 3px 8px rgba(20,30,60,.16)}
+.nav{border-top:0;box-shadow:0 -4px 16px rgba(20,30,60,.08)}
+.nav button{font-weight:500}
+.nav button .bd{filter:saturate(.55);opacity:.75;transition:transform .2s}
+.nav button[aria-current="page"] .bd{filter:none;opacity:1;outline:0;transform:translateY(-2px) scale(1.12)}
+.nav button[aria-current="page"]{color:var(--ink)}
+.m.u{background:linear-gradient(120deg,#0D9488,#2563EB)}
+.m.a{border:0;box-shadow:var(--sh)}
+.round{background:linear-gradient(120deg,#0D9488,#2563EB)}
+.round.rec{background:var(--Rr)}
+.composer,.chat .info{border-color:var(--line)}
+.mk span.ok{background:var(--A);border-color:transparent;color:#fff}
+.ts.ok .dot{background:var(--G);border-color:transparent;color:#fff}
+.big-num{background:linear-gradient(120deg,#0D9488,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.circ{border-color:#2DD4BF;box-shadow:0 0 0 10px rgba(45,212,191,.22),0 0 0 22px rgba(45,212,191,.12)}
+.calhd .x,.x{border:0;box-shadow:var(--sh)}
+textarea.f,input.f{border-color:var(--line);background:var(--surface)}
+.card textarea.f,.card input.f{background:var(--bg)}
+</style>
+
+<style>
+/* Temas escolhidos pela pessoa (data-tema) e fotos de natureza. */
+:root[data-tema="claro"]{--bg:#F3F6FB;--surface:#FFFFFF;--line:#E3E8F0}
+:root[data-tema="areia"]{--bg:#F6EFE6;--surface:#FFFCF7;--line:#EADFCF}
+:root[data-tema="menta"]{--bg:#E6F5F0;--surface:#FFFFFF;--line:#CFE8E0}
+:root[data-tema="escuro"]{--bg:#0F1522;--surface:#18202F;--line:#273246}
+:root[data-tema="oceano"]{--bg:#06192A;--surface:#0D2A41;--line:#1C3F5C}
+:root[data-tema="grafite"]{--bg:#121212;--surface:#1E1E1E;--line:#2E2E2E}
+.acts{display:flex;align-items:center;gap:8px}
+.tmb{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;cursor:pointer}
+.tmb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tm{border:2px solid transparent;border-radius:20px;padding:8px;background:var(--surface);box-shadow:var(--sh);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px}
+.tm[aria-pressed="true"]{border-color:#0D9488;box-shadow:0 0 0 3px rgba(13,148,136,.25),var(--sh)}
+.tm b{font-size:15px;padding:0 4px}.tm small{font-size:13px;color:var(--muted);padding:0 4px 4px}
+.pv{height:86px;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.pv i{display:block;height:12px;border-radius:6px;background:linear-gradient(120deg,#0D9488,#2563EB);width:55%}
+.pv u{display:block;flex:1;border-radius:10px;text-decoration:none}
+.pv em{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}.pv em span{width:14px;height:14px;border-radius:5px}
+.tm .ok{margin-left:auto;color:#0D9488;font-weight:700}
+.ph{position:absolute;inset:0;background:var(--teal-soft);overflow:hidden}
+.ph svg,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.heroimg{position:relative;height:250px;border-radius:26px;overflow:hidden;margin:0 0 14px;box-shadow:0 10px 28px rgba(10,30,50,.22)}
+.heroimg .ov{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;background:linear-gradient(rgba(4,14,24,0),rgba(4,14,24,.82));color:#fff}
+.heroimg .ov h1{color:#fff;font-size:27px;line-height:1.15;margin:0 0 4px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.heroimg .ov p{margin:0;color:#fff;opacity:.92}
+.heroimg .tag{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:14px}
+.scene{height:180px;border-radius:24px}
+.banner{position:relative;height:120px;border-radius:22px;overflow:hidden;margin:0 0 12px;box-shadow:var(--sh)}
+.banner .ov{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px 16px;background:linear-gradient(rgba(4,14,24,.05),rgba(4,14,24,.7));color:#fff;font-weight:700;font-size:18px}
+.full>.ph{position:absolute!important;inset:0;z-index:0!important}
+.full>.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.08) 45%,rgba(0,0,0,.4))}
+.full{min-height:calc(100% + 40px)}
+.circ{background:rgba(255,255,255,.93)!important;box-shadow:0 0 0 10px rgba(255,255,255,.25),0 0 0 22px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.3)!important}
+#rcnt{font-size:15px!important;font-weight:700}
+.credit{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+
+<style>
+/* Sobre mim: questionário passo a passo */
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 6px}
+.prog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#14B8A6,#2563EB);transition:width .3s}
+.stepn{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+.qcard{padding:18px}
+.qcard .ch h2{font-size:19px;line-height:1.25}
+.qhelp{color:var(--muted);margin:0 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opts .chip{flex:0 0 auto}
+.qnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
+.qnav .skip{grid-column:1/-1;background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer}
+.priv{display:flex;gap:12px;align-items:flex-start}
+.priv p{margin:0}
+.ans{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.ans:first-of-type{border-top:0}
+.ans .tx{flex:1;min-width:0}
+.ans .tx b{display:block;font-size:15px}
+.ans .tx span{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.cnt{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+</style>
+
+<style>
+/* Meu tesouro: foto da família sempre visível */
+.brand{background:none;border:0;padding:0;cursor:pointer;color:#fff;font:inherit;font-weight:700;font-size:21px}
+.avt{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);flex:none;background:#fff}
+.help{padding:0 14px}
+@media (max-width:405px){.brand .nm{display:none}}
+.help{white-space:nowrap;flex:none}
+.tes{position:relative;display:block;width:100%;height:330px;border:0;padding:0;border-radius:28px;overflow:hidden;margin:0 0 14px;box-shadow:0 12px 30px rgba(10,30,50,.25);cursor:pointer;text-align:left;background:#E9DCD3}
+.tes>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.tes .ov{position:absolute;left:0;right:0;bottom:0;padding:80px 18px 18px;background:linear-gradient(rgba(30,8,20,0),rgba(30,8,20,.8));color:#fff}
+.tes .ov h1{color:#fff;font-size:28px;line-height:1.12;margin:0 0 4px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.tes .ov p{margin:0;color:#fff;opacity:.94}
+.tes .tag{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);color:#BE123C;font-size:14px;font-weight:700;padding:7px 12px 7px 9px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.tes .tag svg,.tes .chg svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tes .tag svg{fill:currentColor}
+.tes .chg{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:14px;font-weight:700;padding:7px 12px;border-radius:16px}
+.lemb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;cursor:pointer;background:linear-gradient(120deg,#FFE4EC,#FFF1E6);color:#4A1D2C}
+:root[data-theme="dark"] .lemb{background:linear-gradient(120deg,#3A1D2A,#3A2A1D);color:#FCE7EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lemb{background:linear-gradient(120deg,#3A1D2A,#3A2A1D);color:#FCE7EE}}
+.lemb img{width:76px;height:76px;border-radius:20px;object-fit:cover;object-position:50% 28%;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.lemb b{display:block;font-size:17px}
+.bigph{width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:24px;object-fit:cover;object-position:50% 30%;display:block;margin:0 0 12px;box-shadow:var(--sh);background:#E9DCD3}
+.frase{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(120deg,#FEF3C7,#FFE4E6);color:#3B2A12}
+:root[data-theme="dark"] .frase{background:linear-gradient(120deg,#3B3014,#3B1E26);color:#FDF2D8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .frase{background:linear-gradient(120deg,#3B3014,#3B1E26);color:#FDF2D8}}
+.frase p{margin:0;font-size:17px;line-height:1.4}
+.frase small{display:block;font-size:13px;opacity:.75;margin-bottom:2px}
+#main.anim>*{animation:fin .35s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lblbtn{cursor:pointer}
+</style>
+
+<style>
+/* Contatos: salvar e WhatsApp direto */
+.ctc{padding:14px}
+.ctc .crow{align-items:center}
+.ctc .t b{font-size:17px}
+.ctc .rel{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--p-bg);color:var(--p-fg);margin-left:6px;vertical-align:2px}
+.ctc .tel{display:block}
+.star{width:44px;height:44px;border-radius:22px;border:0;background:var(--bg);cursor:pointer;display:grid;place-items:center;color:var(--muted);flex:none}
+.star svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+.star[aria-pressed="true"]{color:#F59E0B;background:var(--a-bg)}.star[aria-pressed="true"] svg{fill:currentColor}
+.cbtns{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.cbtns .btn{min-height:48px;padding:8px;font-size:15px}
+.err{color:var(--help-ink);font-size:14px;font-weight:700;margin:6px 0 0}
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;background:#0F766E;color:#fff;font-weight:700;padding:12px 18px;border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.toast svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.toast[hidden]{display:none}
+.favwa{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#22C55E,#15803D);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 8px 22px rgba(21,128,61,.3)}
+.favwa .av{width:56px;height:56px;font-size:22px;border:2.5px solid rgba(255,255,255,.8)}
+.favwa b{display:block;font-size:19px}
+.favwa svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.opts .chip[data-a=msgSel]{flex:1 1 100%;white-space:normal;border-radius:16px}
+.toast{width:max-content}
+.waalt{font-size:14px;color:var(--muted);margin:8px 0 0}.favwa+.waalt{margin:-4px 4px 14px}.waalt a{color:var(--wa);font-weight:700}
+.msgprev{background:var(--g-bg);color:var(--ink);border-radius:16px 16px 16px 4px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+</style>
+
+<style>
+/* iPhone e Android: toque, áreas seguras e instalação */
+html{-webkit-tap-highlight-color:transparent}
+button,a,label,.tes{touch-action:manipulation}
+input,textarea,select{font-size:16px!important}
+#main,.sheet .box,#msgs{overscroll-behavior:contain}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+.top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.osb{display:flex;gap:8px;margin:0 0 14px}
+.osb button{flex:1;min-height:48px;border-radius:16px;border:0;background:var(--surface);box-shadow:var(--sh);font-weight:700;cursor:pointer}
+.osb button[aria-pressed="true"]{background:linear-gradient(120deg,#0D9488,#2563EB);color:#fff}
+.passos{counter-reset:p;list-style:none;padding:0;margin:0}
+.passos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.passos li:first-child{border-top:0}
+.passos li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#2DD4BF,#2563EB)}
+.ico-i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--b-bg);color:var(--b-fg);vertical-align:-7px;margin:0 2px}
+.ico-i svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.instcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;border:0}
+</style>
+
+<style>
+/* Meus dados, memórias e limpar conversa */
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dg>div{min-width:0}
+.fld{margin-top:14px}
+.agechip{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:var(--t-fg);background:var(--t-bg);padding:4px 10px;border-radius:12px}
+.memi{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.memi:first-of-type{border-top:0}
+.memi p{flex:1;margin:0;overflow-wrap:anywhere}
+.memi .x{min-width:44px;min-height:44px;font-size:15px}
+.memnote{font-size:13px;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--g-bg);color:var(--g-fg);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.memnote button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;min-height:32px}
+.chat .info{flex-wrap:wrap}
+.chat .info .ib{display:flex;gap:6px;flex:none}
+.clr{background:var(--r-bg);color:var(--r-fg);border-color:transparent}
+.cconf{padding:10px 16px;background:var(--r-bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.cconf p{margin:0;flex:1 1 100%;font-size:15px;color:var(--ink)}
+.cconf .btn{flex:1}
+.bday{background:linear-gradient(120deg,#FBCFE8,#FDE68A)!important;color:#4A1D2C!important}
+</style>
+<div id="app">
+  <header class="top">
+    <button class="brand" type="button" data-a="tesouro" aria-label="Ver a foto do meu tesouro"><img id="avImg" class="avt" src="icons/icon-192.png" alt="" data-fb="1"><span class="nm">Fôlego</span></button>
+    <div class="acts"><button class="tmb" type="button" data-a="tema" aria-label="Aparência do app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.9 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1.1.9-1.8 2-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg></button><button class="help" id="helpBtn" data-a="help" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Preciso de ajuda</button></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Preciso de ajuda"><div class="box" id="sheetBox"></div></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var KEY='folego-v1';
+var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},perfil:null,deslizes:[],consumos:[],updated:0};
+var editPerfil=false,confirmSlip=false,aposDeslize=false,scene='floresta',draft=null,chat=[],busy=false,timers=[],wait=null,lastResult=null,tts=null,dict=null,pendingVoice='',voiceOn=true,dbDoc=null;
+var COLORS=['linear-gradient(135deg,#2DD4BF,#0D9488)','linear-gradient(135deg,#FB7185,#E11D48)','linear-gradient(135deg,#A78BFA,#7C3AED)','linear-gradient(135deg,#FDBA74,#EA580C)','linear-gradient(135deg,#60A5FA,#2563EB)'];
+var CLAUDE_URL='https://claude.ai/artifact/1xG6qoN1nF5t3CNqYrBRh3';
+var LINK_MED='https://insighttimer.com/playlists/SbFTA7yAeuqQUme7oodO';
+var SPOT='https://open.spotify.com/search/Sandy%20e%20Junior%20m%C3%BAsicas%20calmas';
+var YT='https://www.youtube.com/results?search_query=Sandy+e+Junior+m%C3%BAsicas+calmas';
+
+/* ---------- datas ---------- */
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dparse(k){return new Date(k+'T00:00:00')}
+function diffDias(a,b){return Math.round((dparse(a)-dparse(b))/864e5)}
+
+/* ---------- salvar / carregar ---------- */
+function payload(){return {dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
+function aplicar(p){if(!p)return;if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
+function salvar(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(payload()))}catch(e){}
+  if(dbDoc){try{dbDoc.set({updated:S.updated,json:JSON.stringify(payload())}).catch(function(){})}catch(e){}}
+}
+function carregarLocal(){try{var r=localStorage.getItem(KEY);if(r)aplicar(JSON.parse(r))}catch(e){}}
+async function iniciarDb(){
+  try{
+    if(!(window.claude&&window.claude.use))return;
+    var db=await window.claude.use('db'),user=await window.claude.use('user');
+    if(!db||!user)return;
+    var id=await user.id();
+    dbDoc=db.doc('data/users/'+id+'/app');
+    iniciarFotoDb(db,id);
+    var snap=await dbDoc.get();
+    if(snap.exists&&!(snap.metadata&&snap.metadata.fromCache)){
+      var r=snap.data();
+      if((r.updated||0)>(S.updated||0)){aplicar(JSON.parse(r.json));try{localStorage.setItem(KEY,JSON.stringify(payload()))}catch(e){};render()}
+      else if((S.updated||0)>(r.updated||0)){dbDoc.set({updated:S.updated,json:JSON.stringify(payload())}).catch(function(){})}
+    }else if(!snap.exists&&S.updated){dbDoc.set({updated:S.updated,json:JSON.stringify(payload())}).catch(function(){})}
+  }catch(e){}
+}
+
+/* ---------- paisagens ---------- */
+function pinos(xs,base,col){return xs.map(function(p){var x=p[0],h=p[1],w=h*.28;return '<polygon fill="'+col+'" points="'+x+','+(base-h)+' '+(x-w)+','+(base-h*.35)+' '+(x+w)+','+(base-h*.35)+'"/><polygon fill="'+col+'" points="'+x+','+(base-h*.7)+' '+(x-w*1.4)+','+base+' '+(x+w*1.4)+','+base+'"/>'}).join('')}
+function cena(tipo,u){
+  var c1,c2,body='';
+  if(tipo==='rio'){
+    c1='#CFE0EA';c2='#F2EFE6';
+    body='<polygon fill="#8FA7B8" points="0,170 70,80 130,150 200,60 280,150 340,95 390,150 390,300 0,300"/><polygon fill="#F4F6F7" points="200,60 183,86 195,82 203,92 214,80 224,88"/><polygon fill="#F4F6F7" points="70,80 58,100 68,96 76,104 86,96"/><polygon fill="#6D8A9C" points="0,200 90,135 170,190 250,130 330,185 390,150 390,300 0,300"/><path fill="#4C7A63" d="M0 215 Q120 190 200 215 T390 205 V300 H0Z"/><path fill="#8DB9CF" d="M150 300 C170 260 130 240 190 215 C230 200 215 190 230 180 C240 190 250 205 235 222 C205 245 250 270 260 300Z"/><path fill="none" stroke="#DDEFF6" stroke-width="2" d="M170 285 C185 262 175 250 205 232"/>'+pinos([[30,70],[62,52],[345,76],[372,56],[318,48]],300,'#2F5F4B');
+  }else if(tipo==='castelo'){
+    c1='#E7D9C8';c2='#F6EEE0';
+    body='<polygon fill="#B9B3A3" points="0,190 80,130 150,185 230,120 310,180 390,140 390,300 0,300"/><path fill="#8FA784" d="M0 215 Q130 160 250 205 T390 190 V300 H0Z"/><g><rect x="150" y="120" width="96" height="70" fill="#CBBFAE"/><rect x="132" y="96" width="28" height="94" fill="#D6CBBB"/><rect x="236" y="104" width="28" height="86" fill="#D6CBBB"/><rect x="178" y="88" width="40" height="40" fill="#D6CBBB"/><polygon fill="#9A4B35" points="128,96 146,56 164,96"/><polygon fill="#9A4B35" points="232,104 250,66 268,104"/><polygon fill="#9A4B35" points="174,88 198,40 222,88"/><rect x="190" y="150" width="16" height="40" rx="8" fill="#6B5A48"/><rect x="142" y="120" width="8" height="14" fill="#6B5A48"/><rect x="246" y="126" width="8" height="14" fill="#6B5A48"/><rect x="194" y="100" width="8" height="14" fill="#6B5A48"/></g><path fill="#6C8A63" d="M0 240 Q140 205 260 238 T390 228 V300 H0Z"/>'+pinos([[28,80],[58,62],[100,50],[332,70],[366,86],[300,46]],300,'#2F5F4B');
+  }else{
+    c1='#BFD8D2';c2='#EEF1E4';
+    body='<polygon fill="#9DBDB0" points="0,170 90,110 170,165 250,105 330,160 390,125 390,300 0,300"/><path fill="#5E8F7E" d="M0 205 Q100 165 200 200 T390 185 V300 H0Z"/><path fill="#fff" fill-opacity=".28" d="M0 180 Q120 150 230 182 T390 165 V200 H0Z"/>'+pinos([[20,130],[52,100],[88,140],[130,92],[176,126],[222,98],[262,138],[306,104],[346,134],[376,94]],300,'#1F4D45')+pinos([[40,170],[110,160],[200,175],[290,160],[360,170]],300,'#163B36');
+  }
+  return '<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="390" height="300" fill="url(#'+u+'g)"/>'+body+'</svg>'
+}
+function ordemCena(){return ['floresta','rio','praia','montanha','castelo']}
+/* Fotos gratuitas (Unsplash License), guardadas junto do app em img/. Se uma não carregar, o desenho aparece por baixo. */
+var FOTO={floresta:'floresta',rio:'cachoeira',praia:'praia',montanha:'montanha',lago:'lago',sol:'amanhecer',flores:'flores',colinas:'colinas',estrada:'estrada'};
+var SVGDE={floresta:'floresta',rio:'rio',praia:'rio',montanha:'rio',lago:'rio',sol:'floresta',flores:'castelo',colinas:'floresta',estrada:'rio',castelo:'castelo'};
+var NOMECENA={floresta:'Floresta',rio:'Cachoeira',praia:'Praia',montanha:'Montanha',castelo:'Castelo'};
+function foto(k,u){return '<div class="ph">'+cena(SVGDE[k]||'floresta',u)+(FOTO[k]?'<img src="img/'+FOTO[k]+'.jpg" alt="" decoding="async">':'')+'</div>'}
+document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG')return;if(t.dataset&&t.dataset.fb){if(t.getAttribute('src')!==FOTO_PADRAO)t.setAttribute('src',FOTO_PADRAO);return}if(t.closest('.ph'))t.remove()},true);
+var TEMAS=[['auto','Automático','Segue o celular',null],['claro','Claro','Fundo bem clarinho','light'],['areia','Areia','Claro e aconchegante','light'],['menta','Menta','Claro e fresco','light'],['escuro','Escuro','Azul-noite suave','dark'],['oceano','Oceano','Azul profundo','dark'],['grafite','Grafite','Escuro neutro','dark']];
+var PV={claro:['#F3F6FB','#FFFFFF'],areia:['#F6EFE6','#FFFCF7'],menta:['#E6F5F0','#FFFFFF'],escuro:['#0F1522','#18202F'],oceano:['#06192A','#0D2A41'],grafite:['#121212','#1E1E1E']};
+var ROOT=document.documentElement,viewerTheme=ROOT.getAttribute('data-theme');
+function temaDesejado(){var t=TEMAS.filter(function(x){return x[0]===S.tema})[0];return t&&t[3]?t[3]:viewerTheme}
+function aplicarTema(){
+  var t=S.tema||'auto',d=temaDesejado();
+  if(t==='auto')ROOT.removeAttribute('data-tema');else if(ROOT.getAttribute('data-tema')!==t)ROOT.setAttribute('data-tema',t);
+  if(d==null){if(ROOT.hasAttribute('data-theme'))ROOT.removeAttribute('data-theme')}else if(ROOT.getAttribute('data-theme')!==d)ROOT.setAttribute('data-theme',d);
+}
+var temaObs=new MutationObserver(function(){var c=ROOT.getAttribute('data-theme');if(c===temaDesejado())return;viewerTheme=c;aplicarTema()});
+temaObs.observe(ROOT,{attributes:true,attributeFilter:['data-theme']});
+var instOS=null;
+var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
+window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+function instHtml(){
+  var os=instOS||(ANDROID?'and':'ios');
+  var SH='<span class="ico-i"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span>';
+  var DOTS='<span class="ico-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></span>';
+  var h='<div class="hd"><h2 class="h1" style="margin:0">Usar como aplicativo</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Coloque o Fôlego na tela de início do celular, '+esc(NM())+', e abra com um toque, como qualquer aplicativo.</p>';
+  h+='<div class="osb" role="group" aria-label="Tipo de celular"><button type="button" data-a="instOS" data-v="ios" aria-pressed="'+(os==='ios')+'">iPhone</button><button type="button" data-a="instOS" data-v="and" aria-pressed="'+(os==='and')+'">Android</button></div>';
+  if(os==='ios')h+='<div class="card"><ol class="passos"><li><span>Abra o link do Fôlego no <b>Safari</b>.</span></li><li><span>Toque no botão Compartilhar '+SH+' na barra de baixo.</span></li><li><span>Role e toque em <b>Adicionar à Tela de Início</b>.</span></li><li><span>Toque em <b>Adicionar</b>. O ícone aparece junto com os seus aplicativos.</span></li></ol></div><p class="note">O ícone do Fôlego aparece junto com os seus aplicativos. O app funciona até sem internet.</p>';
+  else h+='<div class="card"><ol class="passos"><li><span>Abra o link do Fôlego no <b>Chrome</b>.</span></li><li><span>Toque no menu '+DOTS+' no canto de cima.</span></li><li><span>Toque em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</span></li><li><span>Confirme em <b>Adicionar</b>. O ícone aparece na tela do celular.</span></li></ol></div><p class="note">O ícone do Fôlego aparece junto com os seus aplicativos. O app funciona até sem internet.</p>';
+  if(instEvt)h='<button class="btn wa" type="button" data-a="instNow" style="margin-bottom:12px">'+ic('phone')+'Instalar agora</button>'+h;
+  return h+'<button class="btn" type="button" data-a="closeSheet">Pronto</button>';
+}
+function abrirInst(){$('#sheet').setAttribute('aria-label','Usar como aplicativo');$('#sheetBox').innerHTML=instHtml();$('#sheet').hidden=false;var b=$('#sheetBox .x');if(b)b.focus()}
+function temaHtml(){
+  var h='<div class="hd"><h2 class="h1" style="margin:0">Aparência</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Escolha o fundo do app, '+esc(NM())+'. Dá para trocar quando quiser.</p><div class="temas">';
+  h+=TEMAS.map(function(t){
+    var c=PV[t[0]],pv=c?'<div class="pv" style="background:'+c[0]+'"><i></i><u style="background:'+c[1]+'"></u><em><span style="background:linear-gradient(135deg,#34D399,#059669)"></span><span style="background:linear-gradient(135deg,#60A5FA,#2563EB)"></span><span style="background:linear-gradient(135deg,#FB7185,#E11D48)"></span></em></div>':'<div class="pv" style="background:linear-gradient(110deg,#F3F6FB 50%,#0F1522 50%)"><i></i><u style="background:linear-gradient(110deg,#FFFFFF 50%,#18202F 50%)"></u></div>';
+    return '<button type="button" class="tm" data-a="setTema" data-v="'+t[0]+'" aria-pressed="'+((S.tema||'auto')===t[0])+'">'+pv+'<b>'+t[1]+((S.tema||'auto')===t[0]?' <span class="ok">✓</span>':'')+'</b><small>'+t[2]+'</small></button>';
+  }).join('');
+  return h+'</div><button class="btn ghost" type="button" data-a="inst" style="margin-bottom:10px">'+ic('phone')+'Usar como aplicativo no celular</button><button class="btn" type="button" data-a="closeSheet">Pronto</button>';
+}
+function abrirTema(){$('#sheet').setAttribute('aria-label','Aparência');$('#sheetBox').innerHTML=temaHtml();$('#sheet').hidden=false;var b=$('#sheetBox .x');if(b)b.focus()}
+
+/* ---------- ícones ---------- */
+var IC={
+ inicio:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+ calma:'<path d="M12 21c-5-3-8-7-8-11a8 8 0 0 1 16 0c0 4-3 8-8 11z"/><path d="M12 8v8M8 12h8"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ check:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
+ semana:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
+ calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+ chart:'<path d="M4 20V4M4 20h16"/><path d="m7 15 4-5 3 3 5-7"/>',
+ glass:'<path d="M7 4h10l-1 8a4 4 0 0 1-8 0z"/><path d="M12 16v4M9 20h6"/>',
+ heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ medal:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5 7 21l5-3 5 3-2-7.5"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M14.5 9.5H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5"/>',
+ music:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',
+ wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 2.700 3 6"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ wave:'<path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity=".6"/><path d="M3 7c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity=".6"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ msg:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
+ shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="M12 8v5M12 16h.01"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ note:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>',
+ leaf:'<path d="M5 19C5 9 11 5 20 4c-1 9-5 15-15 15z"/><path d="M5 19 13 11"/>',
+ jornada:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
+};
+function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
+
+/* ---------- ajuda ---------- */
+/* Número no formato que o WhatsApp exige: 55 + DDD + número, sem zero, sem código de operadora. */
+function digitos(t){
+  var raw=String(t||'').trim(),d=raw.replace(/\D/g,'');if(!d)return '';
+  if(/^\+/.test(raw)&&d.indexOf('55')!==0)return d.length>=8&&d.length<=15?d:'';
+  if(/^00/.test(d)&&d.indexOf('0055')!==0){var x=d.replace(/^00/,'');return x.length>=8&&x.length<=15?x:''}
+  d=d.replace(/^0+/,'');
+  if(d.indexOf('55')===0&&(d.length===12||d.length===13))d=d.slice(2);
+  else if(d.length===12||d.length===13)d=d.slice(2);
+  if(d.length===10&&/[6-9]/.test(d.charAt(2)))d=d.slice(0,2)+'9'+d.slice(2);
+  if(d.length!==10&&d.length!==11)return '';
+  if(/^[1-9][1-9]/.test(d)===false)return '';
+  return '55'+d;
+}
+function temNumero(c){return digitos(c.tel).length>=8}
+var MSGS=['Oi, estou precisando de ajuda agora. Pode falar comigo?','Oi, pode me ligar quando puder?','Oi, queria conversar um pouquinho. Você tem um tempo?','Oi, hoje está difícil. Pode ficar comigo um pouco?'];
+function msgWa(){return (S.msgWa||'').trim()||MSGS[0]}
+var UA=navigator.userAgent||'',ANDROID=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function waLink(c,t){return 'https://api.whatsapp.com/send?phone='+digitos(c.tel)+'&text='+encodeURIComponent(t||msgWa())}
+function waApp(c,t){var n=digitos(c.tel),m=encodeURIComponent(t||msgWa());if(ANDROID)return 'intent://send?phone='+n+'&text='+m+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(waLink(c,t))+';end';if(IOS)return 'whatsapp://send?phone='+n+'&text='+m;return 'https://web.whatsapp.com/send?phone='+n+'&text='+m}
+function waAlt(c){return '<p class="waalt">Abriu o WhatsApp mas não a conversa? <a href="'+esc(waApp(c))+'" target="_blank" rel="noopener">Abrir pelo aplicativo</a></p>'}
+function numWa(c){var d=digitos(c.tel);return d.indexOf('55')===0&&d.length>=12?'+55 '+telFmt(d.slice(2)):'+'+d}
+function telFmt(t){var d=digitos(t);if(d.indexOf('55')===0)d=d.slice(2);else d=String(t||'').replace(/\D/g,'');if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);return String(t||'')}
+function favorito(){var f=S.contacts.filter(function(c){return c.fav&&temNumero(c)})[0];return f||S.contacts.filter(temNumero)[0]||null}
+var toastT=null;
+function toast(t){var el=$('#toast');if(!el)return;el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>'+esc(t);el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2600)}
+var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
+function pessoaHtml(c,i,compacto){
+  var cor=COLORS[i%COLORS.length],ini=esc((c.nome||'?').trim().charAt(0).toUpperCase());
+  var h='<div class="person"><div class="crow"><div class="av" style="background:'+cor+'" aria-hidden="true">'+ini+'</div><div class="t"><b>'+esc(c.nome)+'</b><span class="tel">'+(temNumero(c)?esc(telFmt(c.tel)):'Sem número ainda')+'</span></div></div>';
+  if(temNumero(c)){
+    h+='<div class="btns"><a class="btn ghost" href="tel:+'+digitos(c.tel)+'" aria-label="Ligar para '+esc(c.nome)+'">'+ic('phone')+'Ligar</a><a class="btn wa" href="'+waLink(c)+'" target="_blank" rel="noopener" aria-label="Chamar '+esc(c.nome)+' no WhatsApp">'+ic('msg')+'WhatsApp</a></div>'+waAlt(c);
+  }else{
+    h+='<div class="btns"><button class="btn ghost" type="button" data-a="go" data-to="contatos">Adicionar número</button></div>';
+  }
+  return h+'</div>';
+}
+function sheetHtml(){
+  var h='<div class="hd"><h2 class="h1" style="margin:0">'+esc(NM())+', você não está sozinha</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Escolha quem você quer chamar agora.</p>';
+  var fv=favorito();if(fv){var fi=S.contacts.indexOf(fv);h+='<a class="favwa" href="'+waLink(fv)+'" target="_blank" rel="noopener"><div class="av" style="background:'+COLORS[fi%COLORS.length]+'" aria-hidden="true">'+esc((fv.nome||'?').trim().charAt(0).toUpperCase())+'</div><span style="flex:1"><b>Chamar '+esc(fv.nome)+' agora</b>Abre a conversa no WhatsApp com a mensagem pronta</span>'+ic('msg')+'</a>'+waAlt(fv)}
+  h+=S.contacts.map(function(c,i){return pessoaHtml(c,i)}).join('');
+  h+='<div class="card crisis">'+hh('r','phone','CVV: 188')+'<p>Apoio emocional, 24 horas, gratuito. Pode ligar mesmo sem saber o que dizer.</p><div class="row"><a class="btn warn" href="tel:188">'+ic('phone')+'Ligar 188</a><a class="btn warn" href="https://cvv.org.br" target="_blank" rel="noopener">Chat do CVV</a></div></div>';
+  h+='<div class="card crisis">'+hh('o','shield','Risco imediato: SAMU 192')+'<p>Se há risco de vida agora, ligue 192 ou vá ao pronto-socorro mais próximo.</p><a class="btn warn" href="tel:192">Ligar 192</a></div>';
+  h+='<div class="card">'+hh('b','glass','Sobre parar de beber')+'<p>Parar de beber de uma vez, depois de muito tempo bebendo muito, pode ser perigoso. Procure um médico ou serviço de saúde antes de parar.</p></div>';
+  h+='<button class="btn ghost" type="button" data-a="go" data-to="respirar">Respirar por 2 minutos</button>';
+  return h;
+}
+function abrirSheet(){$('#sheet').setAttribute('aria-label','Preciso de ajuda');$('#sheetBox').innerHTML=sheetHtml();$('#sheet').hidden=false;var b=$('#sheetBox .x');if(b)b.focus()}
+function fecharSheet(){$('#sheet').hidden=true;$('#helpBtn').focus()}
+
+/* ---------- sinais de alerta ---------- */
+/* Regras simples e provisórias. Um psicólogo ou psiquiatra deve revisar antes do uso real. */
+function sinais(){
+  var ks=Object.keys(S.entries).sort();if(!ks.length)return null;
+  var kl=ks[ks.length-1],e=S.entries[kl];
+  if(diffDias(dkey(),kl)>1)return null;
+  var m=[];
+  if(e.risco)return {risco:true,motivos:['Você disse que pensou em se machucar ou em não querer mais viver.']};
+  if(e.bere>=4)m.push('A vontade de beber está forte.');
+  else if(e.ans>=4&&e.bere>=3)m.push('A ansiedade está alta e a vontade de beber apareceu.');
+  if(e.ans>=4&&e.sono<=2)m.push('Você dormiu mal e a ansiedade está alta.');
+  var ult=ks.slice(-3);
+  if(ult.length===3&&diffDias(ult[2],ult[0])<=3&&ult.every(function(k){return S.entries[k].humor<=2}))m.push('O humor ficou baixo por três dias.');
+  return m.length?{risco:false,motivos:m}:null;
+}
+function conviteHtml(sg){
+  if(!sg)return '';
+  if(sg.risco)return '<div class="card crisis"><h2>Você importa, e não precisa passar por isso sozinha</h2><p>Fale agora com o CVV, no 188, ou com alguém de confiança. Se há risco imediato, ligue 192.</p><button class="btn warn" type="button" data-a="help">Ver quem chamar agora</button></div>';
+  return '<div class="card invite">'+hh('b','heart',esc(NM())+', parece que hoje está pesado.')+'<p>'+sg.motivos.map(esc).join(' ')+' Quer conversar um pouco?</p><div class="row"><button class="btn" type="button" data-a="go" data-to="chat">Conversar</button><button class="btn ghost" type="button" data-a="go" data-to="respirar">Respirar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div></div>';
+}
+
+/* ---------- telas ---------- */
+var MARCOS=[1,3,7,14,30,60,90,180,365];
+var MOTIVOS=['Ansiedade','Tristeza','Social','Tédio','Briga','Hábito','Comemoração','Outro'];
+var BEBIDAS=['Cerveja','Vinho','Destilado','Outro'];
+var NMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var jtab='resumo',formC=null,confDel=null,calSel=null,calM={y:new Date().getFullYear(),m:new Date().getMonth()};
+var CORPO=[
+ {d:1,t:'24 horas',x:'O álcool leva cerca de um dia para sair do corpo. O corpo começa a se reorganizar.'},
+ {d:3,t:'3 dias',x:'O fígado tem boa capacidade de regeneração e pode começar a recuperar funções. Sono agitado e ansiedade podem aparecer e costumam passar.'},
+ {d:7,t:'1 semana',x:'O sono e a clareza mental podem melhorar. Ficar hidratada e comer bem costuma ficar mais fácil.'},
+ {d:14,t:'2 semanas',x:'Sono e hidratação seguem melhorando. Muita gente sente mais disposição.'},
+ {d:30,t:'1 mês',x:'A gordura acumulada no fígado pode diminuir, e o humor e a energia podem melhorar.'},
+ {d:90,t:'3 meses',x:'Muita gente relata sono, humor e disposição mais estáveis.'},
+ {d:180,t:'6 meses',x:'Em quem bebia de forma moderada, o fígado costuma se recuperar bastante. Em quem bebia muito, há melhora, mas o acompanhamento médico é importante.'}
+];
+function brl(v){try{return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}catch(e){return 'R$ '+v.toFixed(2).replace('.',',')}}
+function fd(x){return x<1?'menos de 1 dia':(Math.floor(x)+(Math.floor(x)===1?' dia':' dias'))}
+function pad2(n){return String(n).padStart(2,'0')}
+function tentativas(){
+  var p=S.perfil;if(!p||!p.inicio)return [];
+  var ts=S.consumos.map(function(c){return Math.min(c.ts,Date.now())}).filter(function(t){return t>p.inicio}).sort(function(a,b){return a-b}),ks=[];
+  ts.forEach(function(t){if(!ks.length||t-ks[ks.length-1]>432e5)ks.push(t)});
+  var st=[p.inicio].concat(ks),now=Date.now();
+  return st.map(function(s,i){var e=i<st.length-1?st[i+1]:now;return {n:i+1,ini:s,fim:e,dias:Math.max(0,(e-s)/864e5),atual:i===st.length-1}});
+}
+function jornada(){
+  var p=S.perfil;if(!p||!p.inicio)return null;
+  var t=tentativas(),a=t[t.length-1],ms=Math.max(0,Date.now()-a.ini);
+  var total=t.reduce(function(s,x){return s+x.dias},0),maior=t.reduce(function(s,x){return Math.max(s,x.dias)},0);
+  return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),frac:ms/864e5,tent:t,n:t.length,total:total,maior:maior,media:total/t.length,eco:total*(p.gastoDia||0),doses:Math.floor(total*(p.dosesDia||0))};
+}
+function jLive(j){return '<div class="n">'+j.d+(j.d===1?' dia':' dias')+'</div><p style="margin:2px 0 0"><b>'+j.h+' h '+j.m+' min</b> sem beber</p>'}
+function badge(h,i){return '<span class="bd '+h+'" aria-hidden="true">'+ic(i)+'</span>'}
+function hh(c,i,t){return '<div class="ch">'+badge(c,i)+'<h2>'+t+'</h2></div>'}
+function cardJornada(){
+  var j=jornada();
+  if(!j)return '<button class="jcard" type="button" data-a="go" data-to="sobrio"><div class="crow">'+badge('g','jornada')+'<div class="t"><b>Minha jornada sem álcool</b><p style="margin:2px 0 0">Conte seus dias e veja quanto economizou.</p></div></div></button>';
+  return '<button class="jcard hero" type="button" data-a="go" data-to="sobrio"><span style="opacity:.9">Minha jornada</span><div id="jhome">'+jLive(j)+'</div>'+((S.perfil.gastoDia>0)?'<p style="margin:6px 0 0">Você deixou de gastar <b>'+brl(j.eco)+'</b></p>':'')+'</button>';
+}
+function abrirForm(def){go('sobrio');jtab='cons';formC=def||novoFormC();render();$('#main').scrollTop=0}
+function novoFormC(d){var n=new Date();return {id:null,date:d||dkey(),time:pad2(n.getHours())+':'+pad2(n.getMinutes()),o:'',q:'',p:[],n:''}}
+function tabsHtml(){
+  var T=[['resumo','Resumo','g','jornada'],['cal','Calendário','b','calendar'],['tent','Tentativas','p','chart'],['cons','Consumo','o','glass'],['corpo','Corpo','r','heart']];
+  return '<div class="tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="tab" data-a="jtab" data-v="'+t[0]+'" aria-selected="'+(jtab===t[0])+'">'+badge(t[2],t[3])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>';
+}
+function scSobrio(){
+  var j=jornada(),p=S.perfil||{};
+  if(!j||editPerfil){
+    var h='<h1 class="h1">'+(j?'Meu perfil':'Minha jornada')+'</h1><p class="sub">Conte um pouco sobre você. Isso fica no seu aparelho e na sua conta, e deixa o app mais seu.</p>';
+    h+='<div class="card">'+hh('t','user','Sobre você')+'<label class="l" for="pn">Como quer ser chamada?</label><input class="f" id="pn" value="'+esc(p.nome||'Rosi')+'" autocomplete="off"></div>';
+    h+='<div class="card"><label class="l" for="pd">Desde quando você está sem beber?</label><input class="f" id="pd" type="date" max="'+dkey()+'" value="'+(p.inicio?dkey(new Date(p.inicio)):dkey())+'"><p class="note" style="margin-top:6px">Se começa hoje, deixe a data de hoje.</p></div>';
+    h+='<div class="card"><label class="l" for="pg">Quanto você gastava por dia com bebida? (R$)</label><input class="f" id="pg" type="text" inputmode="decimal" value="'+(p.gastoDia?String(p.gastoDia).replace('.',','):'')+'" placeholder="Ex.: 30"><label class="l" for="pq" style="margin-top:12px">Quantas doses ou copos por dia, em média?</label><input class="f" id="pq" type="text" inputmode="numeric" value="'+(p.dosesDia||'')+'" placeholder="Ex.: 6"></div>';
+    h+='<div class="card">'+hh('r','heart','Meu porquê')+'<label class="l" for="pp">Meu porquê: por que eu quero ficar sem beber?</label><textarea class="f" id="pp" placeholder="Escreva com as suas palavras. Vamos mostrar isso nos momentos difíceis.">'+esc(p.porque||'')+'</textarea></div>';
+    h+='<div class="card crisis"><h2>Antes de parar</h2><p>Se você bebia muito, todos os dias, não pare de uma vez por conta própria: pode ser perigoso. Procure um médico ou serviço de saúde.</p></div>';
+    h+='<button class="btn" type="button" data-a="savePerfil">Salvar</button>';
+    if(j)h+='<div style="height:10px"></div><button class="btn ghost" type="button" data-a="cancelPerfil">Cancelar</button>';
+    return h;
+  }
+  var h2='<div class="banner">'+foto('estrada','j')+'<div class="ov">Um dia de cada vez</div></div><h1 class="h1">'+esc(NM())+', sua jornada</h1>'+tabsHtml();
+  if(jtab==='cal')return h2+scCal(j);
+  if(jtab==='tent')return h2+scTent(j);
+  if(jtab==='cons')return h2+scCons();
+  if(jtab==='corpo')return h2+scCorpo(j);
+  return h2+scResumo(j,p);
+}
+function scResumo(j,p){
+  var h='';
+  if(aposDeslize)h+='<div class="card invite"><h2>Um deslize é um dado, não uma sentença.</h2><p>Você começou de novo, e a sua maior sequência continua guardada. O que ajudou até aqui ainda vale.</p><div class="row"><button class="btn" type="button" data-a="go" data-to="chat">Conversar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div></div>';
+  h+='<div class="jcard hero" style="cursor:default"><span style="opacity:.9">Sem álcool há</span><div id="jlive">'+jLive(j)+'</div></div>';
+  h+='<div class="stats"><div class="st a">'+badge('a','medal')+'<span>Recorde</span><b>'+fd(j.maior)+'</b></div><div class="st b">'+badge('b','chart')+'<span>Média</span><b>'+fd(j.media)+'</b></div><div class="st g">'+badge('g','calendar')+'<span>Total de dias</span><b>'+Math.floor(j.total)+'</b></div><div class="st p">'+badge('p','jornada')+'<span>Tentativas</span><b>'+j.n+'</b></div>';
+  if(p.gastoDia>0)h+='<div class="st t">'+badge('t','coin')+'<span>Economizado</span><b id="jeco">'+brl(j.eco)+'</b></div>';
+  if(p.dosesDia>0)h+='<div class="st r">'+badge('r','glass')+'<span>Doses evitadas</span><b id="jdos">'+j.doses+'</b></div>';
+  h+='</div>';
+  if(p.porque)h+='<div class="card"><div class="crow">'+badge('o','heart')+'<div class="t"><h2 style="margin:0">Meu porquê</h2></div></div><p style="margin-top:8px">'+esc(p.porque)+'</p></div>';
+  var prox=MARCOS.filter(function(m){return m>j.frac})[0];
+  h+='<div class="card"><div class="crow">'+badge('a','medal')+'<div class="t"><h2 style="margin:0">Marcos</h2>'+(prox?'<span class="note">Próximo: '+prox+(prox===1?' dia':' dias')+'</span>':'<span class="note">Você passou de um ano.</span>')+'</div></div><div class="mk">'+MARCOS.map(function(m){return '<span'+(j.frac>=m?' class="ok"':'')+'>'+m+(m===1?' dia':' dias')+'</span>'}).join('')+'</div></div>';
+  h+='<button class="btn warn" type="button" data-a="novoC" style="margin-bottom:10px">Tive um deslize: registrar</button><button class="btn ghost" type="button" data-a="editPerfil">Editar meu perfil</button><p class="note" style="margin-top:12px">Os dias são contados por você, sem julgamento. Este app não substitui acompanhamento de saúde.</p>';
+  return h;
+}
+function scCal(j){
+  var hoje=dkey(),ini=dkey(new Date(S.perfil.inicio)),cs={};
+  S.consumos.forEach(function(c){var k=dkey(new Date(c.ts));(cs[k]=cs[k]||[]).push(c)});
+  var y=calM.y,m=calM.m,first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  var h='<div class="card"><div class="calhd"><button class="x" type="button" data-a="calPrev" aria-label="Mês anterior">‹</button><b>'+NMES[m]+' de '+y+'</b><button class="x" type="button" data-a="calNext" aria-label="Próximo mês">›</button></div><div class="cal">';
+  ['D','S','T','Q','Q','S','S'].forEach(function(l){h+='<span class="dw">'+l+'</span>'});
+  for(var i=0;i<first;i++)h+='<span></span>';
+  for(var d=1;d<=n;d++){
+    var k=y+'-'+pad2(m+1)+'-'+pad2(d),st=cs[k]?'b':(k>=ini&&k<=hoje?'s':'');
+    h+='<button type="button" class="d '+st+(k===hoje?' hoje':'')+(calSel===k?' sel':'')+'" data-a="calDay" data-k="'+k+'" aria-label="'+d+' de '+NMES[m]+(st==='b'?', consumo registrado':st==='s'?', dia sem álcool':'')+'">'+d+'</button>';
+  }
+  h+='</div><div class="legend" style="margin-top:10px"><span><i style="background:#16A34A"></i>Sem álcool ✓</span><span><i style="background:#E2662B"></i>Consumo ●</span></div></div>';
+  if(calSel){
+    var lst=cs[calSel]||[],pt=calSel.split('-');
+    h+='<div class="card"><h2>'+Number(pt[2])+' de '+NMES[Number(pt[1])-1]+'</h2>';
+    if(lst.length)h+=lst.map(function(c){return '<p>'+esc(new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+' · '+esc([c.o,c.q].filter(Boolean).join(', ')||'Consumo registrado')+(c.p&&c.p.length?'<br><span class="note">'+esc(c.p.join(', '))+'</span>':'')+'</p>'}).join('');
+    else h+='<p>'+(calSel>=ini&&calSel<=hoje?'Dia sem álcool.':'Nada registrado neste dia.')+'</p>';
+    if(calSel<=hoje)h+='<button class="btn ghost small" type="button" data-a="novoC" data-date="'+calSel+'">Registrar consumo neste dia</button>';
+    h+='</div>';
+  }
+  return h;
+}
+function scTent(j){
+  var t=j.tent,max=Math.max(1,j.maior),h='<div class="card">'+hh('p','chart','Suas tentativas')+'<p class="note">Cada barra é um período sem álcool. Compare e veja como você evolui.</p>';
+  t.forEach(function(x){
+    var cls=x.atual?'g':(x.dias===j.maior&&t.length>1?'a':'b');
+    h+='<div class="tb"><div class="tl"><b>Tentativa '+x.n+(x.atual?' · agora':'')+(x.dias===j.maior&&t.length>1?' · recorde':'')+'</b><span>'+fd(x.dias)+'</span></div><div class="tr"><div class="tf '+cls+'" style="width:'+Math.max(3,x.dias/max*100)+'%"></div></div></div>';
+  });
+  h+='</div>';
+  h+=t.length<2?'<div class="card invite"><p>Quando houver mais de uma tentativa, você poderá compará-las aqui. Recomeçar faz parte do caminho e o recorde fica guardado.</p></div>':'<div class="card invite"><p>Sua média é de <b>'+fd(j.media)+'</b> por tentativa e seu recorde é de <b>'+fd(j.maior)+'</b>.</p></div>';
+  return h;
+}
+function scCons(){
+  var h='';
+  if(formC){
+    var f=formC;
+    h+='<div class="card"><h2>'+(f.id?'Editar registro':'Registrar consumo')+'</h2><p class="note">Sem julgamento. Registrar ajuda a entender o que aconteceu.</p>';
+    h+='<div class="row"><div><label class="l" for="cd">Dia</label><input class="f" id="cd" type="date" max="'+dkey()+'" value="'+esc(f.date)+'"></div><div><label class="l" for="ch">Hora</label><input class="f" id="ch" type="time" value="'+esc(f.time)+'"></div></div>';
+    h+='<p class="l" style="margin-top:14px">O que bebeu?</p><div class="row" style="gap:8px">'+BEBIDAS.map(function(b){return '<button type="button" class="chip" data-a="cO" data-v="'+b+'" aria-pressed="'+(f.o===b)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
+    h+='<label class="l" for="cq" style="margin-top:14px">Quanto?</label><input class="f" id="cq" value="'+esc(f.q)+'" placeholder="Ex.: 3 latas, 2 taças" autocomplete="off">';
+    h+='<p class="l" style="margin-top:14px">Por que bebeu? (pode marcar mais de um)</p><div class="row" style="gap:8px">'+MOTIVOS.map(function(b){return '<button type="button" class="chip" data-a="cP" data-v="'+b+'" aria-pressed="'+(f.p.indexOf(b)>=0)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
+    h+='<label class="l" for="cn" style="margin-top:14px">Anotação (opcional)</label><textarea class="f" id="cn" placeholder="O que estava acontecendo?">'+esc(f.n)+'</textarea>';
+    h+='<div class="row" style="margin-top:14px"><button class="btn" type="button" data-a="saveC">Salvar</button><button class="btn ghost" type="button" data-a="cancelC">Cancelar</button></div></div>';
+  }else h+='<button class="btn" type="button" data-a="novoC" style="margin-bottom:12px">Registrar consumo</button>';
+  var L=S.consumos.slice().sort(function(a,b){return b.ts-a.ts});
+  if(L.length>=3){
+    var mc={},wd=[0,0,0,0,0,0,0],bd={};
+    L.forEach(function(c){(c.p||[]).forEach(function(x){mc[x]=(mc[x]||0)+1});wd[new Date(c.ts).getDay()]++;if(c.o)bd[c.o]=(bd[c.o]||0)+1});
+    var ml=Object.keys(mc).sort(function(a,b){return mc[b]-mc[a]}),mx=ml.length?mc[ml[0]]:1,dn=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],wm=wd.indexOf(Math.max.apply(null,wd));
+    h+='<div class="card invite">'+hh('o','wave','Seus gatilhos')+'';
+    if(ml.length)h+=ml.slice(0,4).map(function(k){return '<div class="tb"><div class="tl"><b>'+esc(k)+'</b><span>'+mc[k]+(mc[k]===1?' vez':' vezes')+'</span></div><div class="tr"><div class="tf o" style="width:'+(mc[k]/mx*100)+'%"></div></div></div>'}).join('');
+    h+='<p style="margin-top:8px">Dia da semana com mais registros: <b>'+dn[wm]+'</b>.</p><p class="note">Com poucos registros, isso pode ser coincidência. Vale conversar com um profissional.</p></div>';
+  }
+  if(!L.length)h+='<div class="card"><p>Nenhum consumo registrado. Se acontecer, registre aqui, mesmo em dia passado: o contador usa a data real.</p></div>';
+  L.forEach(function(c){
+    var dt=new Date(c.ts);
+    h+='<div class="card"><div class="crow">'+badge('o','glass')+'<div class="t"><b>'+esc(dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))+' · '+esc(dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</b><span class="note">'+esc([c.o,c.q].filter(Boolean).join(', ')||'Consumo registrado')+'</span></div></div>';
+    if(c.p&&c.p.length)h+='<div class="mk">'+c.p.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>';
+    if(c.n)h+='<p style="margin-top:8px">'+esc(c.n)+'</p>';
+    if(confDel===c.id)h+='<div class="row" style="margin-top:10px"><button class="btn warn small" type="button" data-a="delOk" data-id="'+c.id+'">Excluir mesmo</button><button class="btn ghost small" type="button" data-a="delNo">Cancelar</button></div>';
+    else h+='<div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" data-a="editC" data-id="'+c.id+'">Editar</button><button class="btn ghost small" type="button" data-a="delC" data-id="'+c.id+'">Excluir</button></div>';
+    h+='</div>';
+  });
+  return h;
+}
+function scCorpo(j){
+  var h='<div class="card crisis"><h2>Importante</h2><p>Isto é informação geral e varia de pessoa para pessoa. Quem bebia muito e todos os dias pode passar mal ao parar de uma vez: procure um serviço de saúde antes.</p></div>';
+  h+='<div class="card">'+hh('r','heart','Como o corpo pode se recuperar')+'<p class="note">Os passos acendem conforme os seus dias sem álcool.</p><div class="tlw">';
+  CORPO.forEach(function(s){var ok=j.frac>=s.d;h+='<div class="ts'+(ok?' ok':'')+'"><span class="dot" aria-hidden="true">'+(ok?'✓':'')+'</span><div><b>'+s.t+'</b><p>'+s.x+'</p></div></div>'});
+  h+='</div></div><div class="card"><h2>Fontes</h2><p class="note">Conteúdo geral, sem promessa de resultado. Revisão por profissional de saúde recomendada.</p><p><a href="https://alcoholchange.org.uk/alcohol-facts/fact-sheets/what-happens-to-your-body-when-you-take-a-break-from-alcohol" target="_blank" rel="noopener">Alcohol Change UK</a><br><a href="https://www.unsw.edu.au/newsroom/news/2025/07/day-off-drinking-alcohol-abstinence-health-benefits-stop-drinking" target="_blank" rel="noopener">UNSW, linha do tempo dos benefícios</a><br><a href="https://www.tuasaude.com/news/2026/06/12/o-que-acontece-com-o-seu-corpo-quando-voce-para-de-beber-alcool/" target="_blank" rel="noopener">Tua Saúde</a><br><a href="https://canaltech.com.br/saude/e-isso-que-acontece-com-o-seu-corpo-quando-voce-para-de-tomar-bebidas-alcoolicas/" target="_blank" rel="noopener">Canaltech</a></p></div>';
+  return h;
+}
+function tickJornada(){
+  var j=jornada();if(!j)return;
+  var a=$('#jlive')||$('#jhome');if(a)a.innerHTML=jLive(j);
+  var e=$('#jeco');if(e)e.textContent=brl(j.eco);var d=$('#jdos');if(d)d.textContent=j.doses;
+}
+function NM(){return (S.perfil&&S.perfil.nome)||(S.sobre&&S.sobre.apelido&&S.sobre.apelido.t)||'Rosi'}
+function saudacao(){var h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function scInicio(){
+  var sem=!S.contacts.some(temNumero);
+  var h='<div class="tes" role="button" tabindex="0" data-a="tesouro" aria-label="'+esc(legenda())+'. Ver ou trocar a foto">'+imgTes('')+'<span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>'+(fotoTes?esc(legenda()):'Toque para colocar sua foto')+'</span><span class="chg">'+ic('image')+(fotoTes?'Trocar':'Escolher')+'</span><div class="ov"><h1>'+saudacao()+', '+esc(NM())+'.</h1><p>'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'. Como posso te ajudar agora?</p></div></div><h1 class="h1" hidden>Início</h1>';
+  h+=aniversarioHoje()?'<div class="card frase bday">'+badge('r','heart')+'<div><small>Hoje é um dia especial</small><p><b>Feliz aniversário, '+esc(NM())+'!</b> Que este novo ano seja leve, com saúde e muitos momentos bons com a '+esc(filha())+'.</p></div></div>':'<div class="card frase">'+badge('a','leaf')+'<div><small>Frase do dia</small><p>'+esc(fraseDia())+'</p></div></div>';
+  if(sem)h+='<div class="card crisis"><h2>Falta um passo</h2><p>Adicione os números das pessoas de confiança para o botão Preciso de ajuda ligar e abrir o WhatsApp.</p><button class="btn warn" type="button" data-a="go" data-to="contatos">Adicionar números</button></div>';
+  h+=conviteHtml(sinais());
+  h+=cardJornada();
+  h+=cardSobre();
+  h+='<button class="big" type="button" data-a="go" data-to="calma">'+badge('t','leaf').replace('bd ','bd lg ')+'<span class="tx"><b>Estou ansiosa ou com vontade de beber</b><span>Abrir a tela de calma</span></span></button>';
+  h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Por voz ou escrevendo</span></button><button class="tile b" type="button" data-a="go" data-to="checkin">'+badge('b','check')+'<b>Check-in de hoje</b><span>Leva 1 minuto</span></button><button class="tile t" type="button" data-a="go" data-to="respirar">'+badge('t','wind')+'<b>Respirar</b><span>2 minutos</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Música calma</b><span>Sandy &amp; Junior e mais</span></button><button class="tile o" type="button" data-a="go" data-to="contatos">'+badge('o','users')+'<b>Quem posso chamar</b><span>Seus contatos</span></button><button class="tile a" type="button" data-a="go" data-to="padroes">'+badge('a','chart')+'<b>Minha semana</b><span>Seus padrões</span></button></div>';
+  if(!STANDALONE)h+='<button class="card instcard" type="button" data-a="inst">'+badge('b','phone')+'<span><b style="display:block">Usar como aplicativo</b><span class="note">Coloque o Fôlego na tela de início do '+(IOS?'iPhone':ANDROID?'celular':'iPhone ou Android')+'</span></span></button>';
+  h+='<p class="note">Este app é um apoio e não substitui psicólogo, psiquiatra ou serviço de saúde.</p><p class="credit">Fotos: Unsplash, uso gratuito. Seus dados ficam só neste celular.</p>';
+  return h;
+}
+function scCalma(){
+  var h='<div class="heroimg" style="height:210px">'+foto('lago','b')+'<div class="ov"><h1>'+esc(NM())+', esse momento vai passar</h1></div></div><h1 class="h1" hidden>Calma</h1><p class="sub">Escolha uma coisa para fazer agora. Uma só já ajuda.</p>';
+  h+='<button class="card lemb" type="button" data-a="tesouro">'+imgTes('')+'<span><b>Pense na '+esc(filha())+'</b>Ela é o seu tesouro. Você é mais forte do que essa vontade.</span></button>';
+  if(S.perfil&&S.perfil.porque)h+='<div class="card invite">'+hh('r','heart','Meu porquê')+'<p>'+esc(S.perfil.porque)+'</p></div>';
+  h+='<button class="big" type="button" data-a="go" data-to="respirar">'+badge('t','wind').replace('bd ','bd lg ')+'<span class="tx"><b>Respirar por 2 minutos</b><span>Inspire 4 segundos, solte 6</span></span></button>';
+  h+='<div class="card">'+hh('a','clock','Esperar 15 minutos antes de decidir')+'<p>A vontade costuma diminuir. Faça outra coisa enquanto o tempo passa.</p><div id="waitBox"></div></div>';
+  h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Falar com a assistente</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Ouvir música</b><span>Calma e tranquila</span></button><a class="tile g" href="'+LINK_MED+'" target="_blank" rel="noopener">'+badge('g','heart')+'<b>Meditação de 3 min</b><span>Centro Mente Aberta, UNIFESP</span></a><button class="tile o" type="button" data-a="help">'+badge('o','users')+'<b>Chamar alguém</b><span>Ligar ou WhatsApp</span></button></div>';
+  h+='<div class="card">'+hh('c','drop','Enquanto espera')+'<p>Beba um copo de água. Lave o rosto. Caminhe pela casa ou na calçada. Mande uma mensagem para alguém de confiança.</p></div>';
+  return h;
+}
+function waitHtml(){
+  if(!wait)return '<button class="btn" type="button" data-a="startWait">Começar a contar 15 minutos</button>';
+  var r=Math.max(0,Math.ceil((wait-Date.now())/1000));
+  if(r===0)return '<p class="big-num">Passou o tempo.</p><p>Como você está agora? Se ainda estiver difícil, chame alguém ou converse aqui.</p><div class="row"><button class="btn" type="button" data-a="go" data-to="chat">Conversar</button><button class="btn ghost" type="button" data-a="stopWait">Fechar</button></div>';
+  return '<p class="big-num" id="waitNum">'+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+'</p><button class="btn ghost" type="button" data-a="stopWait">Parar a contagem</button>';
+}
+function tickWait(){
+  var box=$('#waitBox');if(!box)return;
+  if(!wait){box.innerHTML=waitHtml();return}
+  var r=Math.ceil((wait-Date.now())/1000),n=$('#waitNum');
+  if(r<=0||!n){box.innerHTML=waitHtml();return}
+  n.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+}
+function scMusica(){
+  var h='<div class="heroimg" style="height:200px">'+foto('flores','c')+'<div class="ov"><h1>Músicas tranquilas</h1></div></div><h1 class="h1" hidden>Músicas</h1><p class="sub">O app não toca as músicas, que têm direitos autorais. Ele abre no aplicativo que você já usa.</p>';
+  h+='<a class="big alt" href="'+SPOT+'" target="_blank" rel="noopener">'+badge('r','music').replace('bd ','bd lg ')+'<span class="tx"><b>Sandy &amp; Junior no Spotify</b><span>Abre a busca por músicas calmas</span></span></a>';
+  h+='<a class="btn ghost" style="margin-bottom:12px" href="'+YT+'" target="_blank" rel="noopener">Sandy &amp; Junior no YouTube</a>';
+  h+='<a class="btn ghost" style="margin-bottom:12px" href="'+LINK_MED+'" target="_blank" rel="noopener">Meditação de 3 minutos (UNIFESP)</a>';
+  var ok=/^https:\/\//.test(S.playlist);
+  h+='<div class="card">'+hh('p','music','Minha playlist')+'';
+  if(ok)h+='<a class="btn wa" style="margin-bottom:10px" href="'+esc(S.playlist)+'" target="_blank" rel="noopener">Abrir minha playlist</a>';
+  h+='<label class="l" for="plink">Cole o link da playlist (começa com https://)</label><input class="f" id="plink" type="url" inputmode="url" value="'+esc(S.playlist)+'" placeholder="https://open.spotify.com/playlist/..."><div style="margin-top:10px"><button class="btn" type="button" data-a="savePl">Salvar link</button></div><p class="note" id="plmsg" style="margin-top:8px"></p></div>';
+  return h;
+}
+function scContatos(){
+  var h='<div class="banner">'+foto('praia','q')+'<div class="ov">Pessoas que cuidam de você</div></div><h1 class="h1">Quem posso chamar</h1><p class="sub">Salve aqui as pessoas de confiança. Com um toque, o WhatsApp abre na conversa com a mensagem pronta.</p>';
+  S.contacts.forEach(function(c,i){
+    var cor=COLORS[i%COLORS.length],ini=esc((c.nome||'?').trim().charAt(0).toUpperCase()||'?');
+    if(edCont===c.id)h+=formContato(c,cor,ini);
+    else{
+      h+='<div class="card ctc"><div class="crow"><div class="av" style="background:'+cor+'" aria-hidden="true">'+ini+'</div><div class="t"><b>'+esc(c.nome||'Sem nome')+(c.rel?'<span class="rel">'+esc(c.rel)+'</span>':'')+'</b><span class="tel">'+(temNumero(c)?esc(telFmt(c.tel)):'Sem número ainda')+'</span></div><button class="star" type="button" data-a="favC" data-id="'+c.id+'" aria-pressed="'+(!!c.fav)+'" aria-label="'+(c.fav?'Contato principal':'Marcar como contato principal')+'">'+STAR+'</button></div>';
+      if(temNumero(c))h+='<div class="cbtns"><a class="btn wa" href="'+waLink(c)+'" target="_blank" rel="noopener" aria-label="Abrir conversa com '+esc(c.nome)+' no WhatsApp">'+ic('msg')+'WhatsApp</a><a class="btn ghost" href="tel:+'+digitos(c.tel)+'" aria-label="Ligar para '+esc(c.nome)+'">'+ic('phone')+'Ligar</a><button class="btn ghost" type="button" data-a="edC2" data-id="'+c.id+'">Editar</button></div><p class="waalt" style="margin-top:8px">No WhatsApp: <b>'+esc(numWa(c))+'</b></p>'+waAlt(c);
+      else h+='<div style="margin-top:12px">'+(c.tel?'<p class="err" style="margin:0 0 8px">O número salvo está incompleto. Toque para corrigir.</p>':'')+'<button class="btn" type="button" data-a="edC2" data-id="'+c.id+'">'+(c.tel?'Corrigir número':'Adicionar número')+'</button></div>';
+      h+='</div>';
+    }
+  });
+  if(edCont==='novo')h+=formContato({id:'novo',nome:'',tel:'',rel:''},COLORS[S.contacts.length%COLORS.length],'+');
+  else h+='<button class="btn ghost" type="button" data-a="addC" style="margin-bottom:12px">'+ic('user')+'Adicionar pessoa</button>';
+  h+='<div class="card">'+hh('g','msg','Mensagem pronta do WhatsApp')+'<p class="note" style="margin:-4px 0 8px">Escolha o que vai escrito quando você tocar em WhatsApp.</p><div class="opts">'+MSGS.map(function(m,i){return '<button type="button" class="chip" data-a="msgSel" data-v="'+i+'" aria-pressed="'+(msgWa()===m)+'" style="text-align:left;min-height:44px;padding:8px 14px">'+esc(m)+'</button>'}).join('')+'</div><label class="l" for="msgT">Ou escreva a sua</label><textarea class="f" id="msgT" maxlength="300" placeholder="Escreva a sua mensagem">'+(MSGS.indexOf(msgWa())<0?esc(msgWa()):'')+'</textarea><div style="margin-top:10px"><button class="btn" type="button" data-a="msgSave">Salvar mensagem</button></div><div class="msgprev">'+esc(msgWa())+'</div></div>';
+  h+='<div class="card invite">'+hh('b','shield','Como funciona')+'<p>O WhatsApp abre direto na conversa da pessoa, com a mensagem já escrita. É só tocar em enviar. Por segurança, o WhatsApp não deixa nenhum aplicativo enviar sozinho. Se a ligação não abrir por aqui, o número aparece no cartão para você discar.</p></div>';
+  h+='<div class="card crisis">'+hh('r','phone','CVV: 188')+'<p>Apoio emocional 24 horas, gratuito.</p><a class="btn warn" href="tel:188">Ligar 188</a></div>';
+  return h;
+}
+var edCont=null,contErr='';
+function prevNum(t){if(!String(t||'').trim())return 'Digite o DDD e o número do celular.';var d=digitos(t);return d?'Vai abrir no WhatsApp: <b>'+esc(numWa({tel:t}))+'</b>':'Número incompleto: coloque o DDD e o número.'}
+function formContato(c,cor,ini){
+  var novo=c.id==='novo';
+  return '<div class="card ctc"><div class="ch"><div class="av" style="background:'+cor+'" aria-hidden="true">'+ini+'</div><h2>'+(novo?'Nova pessoa':'Editar contato')+'</h2></div>'+
+  '<label class="l" for="cN">Nome</label><input class="f" id="cN" maxlength="40" autocomplete="off" value="'+esc(c.nome)+'" placeholder="Ex.: Mãe">'+
+  '<label class="l" for="cT" style="margin-top:12px">WhatsApp ou telefone, com DDD</label><input class="f" id="cT" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="'+esc(c.tel)+'" placeholder="Ex.: 11 91234-5678"><p class="waalt" id="cPrev" aria-live="polite">'+prevNum(c.tel)+'</p>'+
+  '<label class="l" for="cR" style="margin-top:12px">Quem é (opcional)</label><input class="f" id="cR" maxlength="24" autocomplete="off" value="'+esc(c.rel||'')+'" placeholder="Ex.: irmã, amiga, madrinha">'+
+  (contErr?'<p class="err" role="alert">'+esc(contErr)+'</p>':'')+
+  '<div class="row" style="margin-top:14px"><button class="btn" type="button" data-a="saveCont" data-id="'+c.id+'">Salvar contato</button><button class="btn ghost" type="button" data-a="cancelCont">Cancelar</button></div>'+
+  (novo?'':'<div style="margin-top:10px"><button class="btn ghost small" type="button" data-a="rmC" data-id="'+c.id+'">Remover contato</button></div>')+'</div>';
+}
+var ESC={
+ humor:{c:'a',i:'smile',r:0,t:'Como está seu humor hoje?',a:'Muito mal',b:'Muito bem',l:['Muito mal','Mal','Mais ou menos','Bem','Muito bem']},
+ ans:{c:'p',i:'wave',r:1,t:'Quanta ansiedade você sente?',a:'Nenhuma',b:'Muita',l:['Nenhuma','Pouca','Média','Alta','Muito alta']},
+ bere:{c:'o',i:'glass',r:1,t:'Quanta vontade de beber?',a:'Nenhuma',b:'Muito forte',l:['Nenhuma','Pouca','Média','Forte','Muito forte']},
+ sono:{c:'b',i:'moon',r:0,t:'Como foi o sono da última noite?',a:'Péssimo',b:'Ótimo',l:['Péssimo','Ruim','Regular','Bom','Ótimo']}
+};
+function novoDraft(){var e=S.entries[dkey()];return e?JSON.parse(JSON.stringify(e)):{humor:null,ans:null,bere:null,sono:null,bebi:null,risco:null,nota:''}}
+function scCheckin(){
+  if(!draft)draft=novoDraft();
+  var h='<div class="banner">'+foto('colinas','k')+'<div class="ov">Um minuto para você</div></div><h1 class="h1">Check-in de hoje</h1><p class="sub">Oi, '+esc(NM())+'. Leva um minuto e não existe resposta errada.</p>';
+  ['humor','ans','bere','sono'].forEach(function(k){
+    var d=ESC[k];
+    h+='<div class="card">'+hh(d.c,d.i,d.t)+'<div class="scale" role="group" aria-label="'+esc(d.t)+'">';
+    for(var v=1;v<=5;v++)h+='<button type="button" class="s'+(d.r?6-v:v)+'" data-a="scale" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(draft[k]===v)+'">'+v+'</button>';
+    h+='</div><div class="ends"><span>'+d.a+'</span><span>'+d.b+'</span></div><div class="pick">'+(draft[k]?d.l[draft[k]-1]:'')+'</div></div>';
+  });
+  h+='<div class="card">'+hh('g','glass','Você bebeu hoje?')+'<div class="seg" role="group" aria-label="Você bebeu hoje?"><button type="button" data-a="bebi" data-v="nao" aria-pressed="'+(draft.bebi===false)+'">Não</button><button type="button" data-a="bebi" data-v="sim" aria-pressed="'+(draft.bebi===true)+'">Sim</button><button type="button" data-a="bebi" data-v="x" aria-pressed="'+(draft.bebi==='x')+'">Prefiro não dizer</button></div></div>';
+  h+='<div class="card">'+hh('r','heart','Hoje passou pela sua cabeça se machucar ou não querer mais viver?')+'<div class="seg" role="group" aria-label="Pensamentos de se machucar"><button type="button" data-a="risco" data-v="nao" aria-pressed="'+(draft.risco===false)+'">Não</button><button type="button" data-a="risco" data-v="sim" aria-pressed="'+(draft.risco===true)+'">Sim</button></div></div>';
+  h+='<div class="card">'+hh('t','note','Anotação')+'<label class="l" for="nota">Quer anotar algo? (opcional)</label><textarea class="f" id="nota" placeholder="O que aconteceu hoje, o que ajudou...">'+esc(draft.nota)+'</textarea></div>';
+  var ok=draft.humor&&draft.ans&&draft.bere&&draft.sono;
+  h+='<button class="btn" type="button" data-a="saveCheck"'+(ok?'':' disabled')+'>Salvar check-in</button>'+(ok?'':'<p class="note" style="margin-top:8px">Responda as quatro perguntas de 1 a 5 para salvar.</p>');
+  return h;
+}
+function scResultado(){
+  var sg=lastResult,h='<h1 class="h1">Check-in salvo</h1>';
+  if(sg)h+=conviteHtml(sg);else h+='<div class="card"><p>Obrigada por registrar, '+esc(NM())+'. Cada dia anotado ajuda você a enxergar o que pesa e o que ajuda.</p></div>';
+  if(draft&&draft.bebi===true&&jornada())h+='<div class="card"><h2>Quer registrar na sua jornada?</h2><p>Sem julgamento. O contador usa a data real e a sua maior sequência fica guardada.</p><button class="btn ghost" type="button" data-a="novoC">Registrar consumo</button></div>';
+  h+='<div class="row"><button class="btn" type="button" data-a="go" data-to="padroes">Ver minha semana</button><button class="btn ghost" type="button" data-a="go" data-to="inicio">Voltar ao início</button></div>';
+  return h;
+}
+function media(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function fmt(n){return n.toFixed(1).replace('.',',')}
+function scPadroes(){
+  var h='<div class="banner">'+foto('montanha','w')+'<div class="ov">Seus padrões</div></div><h1 class="h1">Minha semana</h1><p class="sub">Isto vem dos seus check-ins. Não é um diagnóstico.</p>';
+  var ks=Object.keys(S.entries).sort();
+  if(!ks.length){return h+'<div class="card"><h2>Ainda não há dados</h2><p>Faça o primeiro check-in e, em alguns dias, os padrões aparecem aqui.</p><button class="btn" type="button" data-a="go" data-to="checkin">Fazer check-in</button></div>'}
+  var dias=[],L=['D','S','T','Q','Q','S','S'];
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);dias.push({k:dkey(d),l:L[d.getDay()]})}
+  h+='<div class="card"><div class="legend"><span><i style="background:var(--c-sono)"></i>Sono (1 a 5)</span><span><i style="background:var(--c-vont)"></i>Vontade de beber (1 a 5)</span></div><div class="chart" role="img" aria-label="Sono e vontade de beber nos últimos 7 dias">';
+  dias.forEach(function(d){
+    var e=S.entries[d.k];
+    h+='<div class="col"><div class="bars">'+(e?'<div class="bar s" style="height:'+(e.sono/5*100)+'%"></div><div class="bar v" style="height:'+(e.bere/5*100)+'%"></div>':'<div class="bar none" style="height:3px"></div>')+'</div><div class="vals">'+(e?e.sono+' · '+e.bere:'–')+'</div><div class="dl">'+d.l+'</div></div>';
+  });
+  h+='</div><p class="note">Cada dia mostra sono · vontade de beber. Traço cinza: sem check-in.</p></div>';
+  var arr=ks.map(function(k){return S.entries[k]});
+  if(arr.length>=4){
+    var mal=arr.filter(function(e){return e.sono<=2}),bem=arr.filter(function(e){return e.sono>=3});
+    var altaAns=arr.filter(function(e){return e.ans>=4}),baixaAns=arr.filter(function(e){return e.ans<=3});
+    var ins=[];
+    if(mal.length&&bem.length)ins.push('Nos dias em que você dormiu mal (1 ou 2), a vontade de beber ficou em média '+fmt(media(mal.map(function(e){return e.bere})))+'. Nos outros dias, '+fmt(media(bem.map(function(e){return e.bere})))+'.');
+    if(altaAns.length&&baixaAns.length)ins.push('Quando a ansiedade esteve alta (4 ou 5), a vontade de beber ficou em média '+fmt(media(altaAns.map(function(e){return e.bere})))+', contra '+fmt(media(baixaAns.map(function(e){return e.bere})))+' nos demais dias.');
+    if(ins.length)h+='<div class="card invite">'+hh('b','chart','O que os seus dados mostram')+''+ins.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'<p class="note">Com poucos dias, isso pode ser coincidência. É um bom assunto para levar a um profissional.</p></div>';
+  }else h+='<div class="card"><p>Com 4 check-ins ou mais, o app começa a mostrar padrões, como a relação entre sono, ansiedade e vontade de beber.</p></div>';
+  var seq=0,rev=ks.slice().reverse();
+  for(var j=0;j<rev.length;j++){var e2=S.entries[rev[j]];if(e2.bebi===false&&(j===0||diffDias(rev[j-1],rev[j])===1))seq++;else break}
+  if(seq>=1)h+='<div class="card">'+hh('g','medal','Dias seguidos sem beber')+'<p class="big-num">'+seq+'</p><p class="note">Contando só os dias em que você marcou que não bebeu.</p></div>';
+  h+='<button class="btn ghost" type="button" data-a="go" data-to="respirar">Respirar por 2 minutos</button>';
+  return h;
+}
+function scRespirar(){
+  var h='<div class="full">'+foto(scene,'r')+'<h1 class="h1" style="color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)">Respirar por 2 minutos</h1>';
+  h+='<div class="row" style="margin-bottom:6px" role="group" aria-label="Paisagem">';
+  ordemCena().forEach(function(s){h+='<button class="chip" type="button" data-a="scene" data-v="'+s+'" aria-pressed="'+(scene===s)+'" style="flex:0 0 auto">'+NOMECENA[s]+'</button>'});
+  h+='</div><div class="circwrap"><div class="circ" id="circ"><div><b id="rlbl">Pronto?</b><div id="rcnt" class="note" style="color:#33423F">2:00</div></div></div></div>';
+  h+='<div class="glass"><p style="margin:0"><b>Inspire pelo nariz</b> contando até 4. <b>Solte devagar</b> pela boca contando até 6. Repita.</p></div>';
+  h+='<button class="btn" id="rbtn" type="button" data-a="startBreath">Começar</button>';
+  h+='<div style="height:10px"></div><button class="btn ghost" style="background:var(--surface)" type="button" data-a="go" data-to="inicio">Voltar ao início</button></div>';
+  return h;
+}
+function iniciarRespirar(){
+  var circ=$('#circ'),lbl=$('#rlbl'),cnt=$('#rcnt'),btn=$('#rbtn');if(!circ)return;
+  var fim=Date.now()+120000,vivo=true,t1;
+  function parar(msg){vivo=false;clearTimeout(t1);clearInterval(ti);circ.className='circ';lbl.textContent=msg;btn.textContent='Respirar de novo';btn.dataset.a='startBreath';}
+  function ciclo(){
+    if(!vivo)return;
+    lbl.textContent='Inspire';circ.className='circ in';
+    t1=setTimeout(function(){if(!vivo)return;lbl.textContent='Solte devagar';circ.className='circ out';t1=setTimeout(ciclo,6000)},4000);
+  }
+  var ti=setInterval(function(){
+    var r=Math.max(0,Math.ceil((fim-Date.now())/1000));
+    cnt.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+    if(r<=0)parar('Muito bem, '+NM());
+  },250);
+  timers.push(function(){vivo=false;clearTimeout(t1);clearInterval(ti)});
+  btn.textContent='Parar';btn.dataset.a='stopBreath';
+  window.__pararResp=function(){parar('Pausado')};
+  ciclo();
+}
+function scChat(){
+  return '<div class="chat"><div class="info"><span>Conversa com IA. Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div><div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round" id="micBtn" type="button" data-a="mic" aria-label="Falar"'+(dict?'':' hidden')+'>'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
+}
+var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim'};
+function renderMsgs(){
+  var el=$('#msgs');if(!el)return;
+  var h='';
+  chat.forEach(function(m,i){
+    h+='<div class="m '+(m.role==='user'?'u':'a')+(m.err?' err':'')+'">'+esc(m.content||'…');
+    if(m.acao&&ACOES[m.acao])h+='<div class="chips"><button class="btn small ghost" type="button" data-a="chip" data-t="'+m.acao+'">'+ACOES[m.acao]+'</button></div>';
+    if(m.acao==='claude')h+='<div class="chips"><a class="btn small" href="'+CLAUDE_URL+'" target="_blank" rel="noopener">'+ic('chat')+'Abrir a conversa com IA</a></div>';
+    if(m.mem&&m.mem.length)h+='<div class="memnote">Guardei para lembrar: '+m.mem.map(esc).join('; ')+' <button type="button" data-a="memVer">Ver ou apagar</button></div>';
+    if(m.acao==='whatsapp'){var cw=S.contacts.filter(temNumero);h+='<div class="chips">'+(cw.length?cw.map(function(c){return '<a class="btn small wa" href="'+waLink(c)+'" target="_blank" rel="noopener">'+ic('msg')+esc(c.nome)+'</a>'}).join('')+'<p class="waalt" style="flex-basis:100%">Se abrir o WhatsApp sem a conversa, use os botões da tela de contatos.</p>':'<button class="btn small ghost" type="button" data-a="chip" data-t="contatos">Salvar contatos</button>')+'</div>'}
+    if(m.crise)h+='<div class="chips"><a class="btn small warn" href="tel:188">Ligar 188</a><button class="btn small warn" type="button" data-a="help">Chamar alguém</button></div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;el.scrollTop=el.scrollHeight;
+}
+var RISCO=/(me matar|suicid|quero morrer|vou morrer|acabar com (tudo|a minha vida|minha vida)|nao quero (mais )?viver|me machucar|me cortar|tirar (a )?minha vida|tomar (todos )?os remedios|sumir pra sempre|nao aguento mais viver)/;
+function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+var MSG_RISCO='Obrigada por me contar. Você importa, e não precisa passar por isso sozinha. Agora, o mais importante é falar com uma pessoa de verdade: ligue para o CVV, no 188, que atende 24 horas e é gratuito. Se há risco agora, ligue 192. E chame alguém de confiança.';
+function falar(t){if(tts&&voiceOn){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){})}catch(e){}}}
+function contextoCheck(){
+  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
+  var e=S.entries[ks[ks.length-1]];
+  return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de beber '+e.bere+', sono '+e.sono+'.';
+}
+function instrucoes(){
+  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
+}
+function paraApi(){
+  var out=[];
+  chat.forEach(function(m){
+    if(m.err||m.crise||(m.role==='assistant'&&!m.content))return;
+    if(!out.length&&m.role!=='user')return;
+    var l=out[out.length-1];
+    if(l&&l.role===m.role)l.content+='\n'+m.content;else out.push({role:m.role,content:m.content});
+  });
+  if(out.length)out[0]={role:'user',content:instrucoes()+'\n\nMensagem da pessoa:\n'+out[0].content};
+  return out;
+}
+async function enviar(txt){
+  txt=String(txt||'').trim();if(!txt||busy)return;
+  chat.push({role:'user',content:txt});
+  if(RISCO.test(norm(txt))){var mr=MSG_RISCO.replace('Obrigada por me contar.','Obrigada por me contar, '+NM()+'.');chat.push({role:'assistant',content:mr,crise:true});renderMsgs();falar(mr);abrirSheet();return}
+  var smp=null;
+  try{smp=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){}
+  if(!smp){chat.push({role:'assistant',content:'A conversa com IA funciona dentro do Claude. Toque no botão abaixo para continuar a conversa por lá. Aqui você pode respirar, ver a tela de calma ou chamar alguém no botão Preciso de ajuda.',acao:'claude'});renderMsgs();return}
+  var a={role:'assistant',content:''};chat.push(a);busy=true;renderMsgs();
+  var acao=null,mems=[];
+  try{
+    var r=await smp(paraApi(),{cache:false,modelTier:'quick',
+      tools:[{name:'abrir_tela',description:'Oferece à pessoa um botão para abrir uma tela do app.',inputSchema:{type:'object',properties:{tela:{type:'string',enum:['respirar','musica','contatos','ajuda','checkin','sobre','whatsapp']}},required:['tela']},execute:function(i){acao=i&&i.tela;return 'botão oferecido'}},{name:'lembrar',description:'Guarda, para conversas futuras, um fato duradouro e útil que a pessoa contou sobre si. Uma frase curta em terceira pessoa.',inputSchema:{type:'object',properties:{fato:{type:'string'}},required:['fato']},execute:function(i){var f=i&&i.fato;if(guardarMem(f)){mems.push(String(f).trim().slice(0,200))}return 'guardado'}}],
+      onText:function(o){a.content=o.text;renderMsgs()}});
+    a.content=(r&&r.text)||a.content||'Estou aqui com você.';
+    if(acao)a.acao=acao;
+    if(mems.length)a.mem=mems;
+    if(acao==='ajuda')abrirSheet();
+    renderMsgs();falar(a.content);
+  }catch(e){
+    var i=chat.indexOf(a);if(i>=0)chat.splice(i,1);
+    var m='Não consegui responder agora. Tente de novo em instantes.';
+    if(e&&e.code==='not_granted')m='A conversa precisa da sua permissão para funcionar.';
+    if(e&&e.code==='rate_limited')m='Muitas mensagens seguidas. Respire um instante e tente de novo.';
+    chat.push({role:'assistant',err:true,content:m});renderMsgs();
+  }
+  busy=false;
+}
+
+
+
+/* ---------- meu tesouro (foto da família) ---------- */
+/* Foto padrão: uma paisagem. Uma foto trocada pela pessoa fica só no aparelho e no espaço privado da conta dela. */
+var FOTO_PADRAO='img/amanhecer.jpg',FK='folego-foto',fotoTes=null,fotoT=0,dbFoto=null,fotoMsg='';
+try{var _f=JSON.parse(localStorage.getItem(FK)||'null');if(_f&&/^data:image\/jpeg;base64,/.test(_f.img||'')){fotoTes=_f.img;fotoT=_f.t||0}else if(_f&&_f.img===''){fotoT=_f.t||0}}catch(e){}
+function fotoSrc(){return fotoTes||FOTO_PADRAO}
+function filha(){return (S.fam&&S.fam.filha||'').trim()||'Luiza'}
+function legenda(){return (S.fam&&S.fam.legenda||'').trim()||(NM()+' e '+filha())}
+function imgTes(cls,extra){return '<img class="'+(cls||'')+'" src="'+esc(fotoSrc())+'" alt="'+esc(legenda())+'" data-fb="1"'+(extra||'')+'>'}
+function atualizaAvatar(){var i=$('#avImg'),sv=fotoTes||'icons/icon-192.png';if(i&&i.getAttribute('src')!==sv)i.setAttribute('src',sv);if(i)i.alt=legenda()}
+function guardarFoto(){fotoT=Date.now();try{localStorage.setItem(FK,JSON.stringify({img:fotoTes||'',t:fotoT}))}catch(e){fotoMsg='A foto ficou grande demais para guardar neste aparelho.'}if(dbFoto){try{dbFoto.set({img:fotoTes||'',t:fotoT}).catch(function(){})}catch(e){}}}
+async function iniciarFotoDb(db,id){
+  try{
+    dbFoto=db.doc('data/users/'+id+'/foto');
+    var sn=await dbFoto.get();
+    if(sn.exists&&!(sn.metadata&&sn.metadata.fromCache)){
+      var r=sn.data();
+      if((r.t||0)>fotoT){fotoTes=/^data:image\/jpeg;base64,/.test(r.img||'')?r.img:null;fotoT=r.t||0;try{localStorage.setItem(FK,JSON.stringify({img:fotoTes||'',t:fotoT}))}catch(e){};render()}
+      else if(fotoT>(r.t||0))dbFoto.set({img:fotoTes||'',t:fotoT}).catch(function(){});
+    }else if(!sn.exists&&fotoT)dbFoto.set({img:fotoTes||'',t:fotoT}).catch(function(){});
+  }catch(e){}
+}
+function lerFoto(file){
+  fotoMsg='';
+  if(!file||!/^image\//.test(file.type||'image/')){fotoMsg='Escolha um arquivo de imagem.';abrirTesouro();return}
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+    var m=720,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');
+    c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>260000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}
+    fotoTes=d;guardarFoto();if(!fotoMsg)fotoMsg='Foto trocada.';render();abrirTesouro();
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);fotoMsg='Não consegui abrir essa imagem. Tente outra foto, em JPG ou PNG.';abrirTesouro()};
+  im.src=url;
+}
+function tesouroHtml(){
+  var h='<div class="hd"><h2 class="h1" style="margin:0">Meu tesouro</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div>';
+  h+=imgTes('bigph');
+  h+='<p class="sub" style="text-align:center;font-weight:700;color:var(--ink);font-size:18px;margin-bottom:12px">'+esc(legenda())+'</p>';
+  h+='<input type="file" id="fotoIn" accept="image/*" hidden><label for="fotoIn" class="btn lblbtn" style="margin-bottom:10px">'+ic('image')+'Escolher outra foto</label>';
+  if(fotoTes)h+='<button class="btn ghost" type="button" data-a="fotoPadrao" style="margin-bottom:10px">Tirar minha foto</button>';
+  if(fotoMsg)h+='<p class="note" role="status" style="margin:0 0 10px;text-align:center">'+esc(fotoMsg)+'</p>';
+  h+='<div class="card">'+hh('r','heart','Quem está na foto')+'<label class="l" for="famF">Nome da filha</label><input class="f" id="famF" maxlength="40" autocomplete="off" value="'+esc(filha())+'"><label class="l" for="famL" style="margin-top:12px">Legenda da foto</label><input class="f" id="famL" maxlength="60" autocomplete="off" placeholder="'+esc(NM()+' e '+filha())+'" value="'+esc((S.fam&&S.fam.legenda)||'')+'"><div style="margin-top:12px"><button class="btn" type="button" data-a="famSave">Salvar</button></div></div>';
+  h+='<p class="note">A foto que você escolher fica só no seu aparelho e na sua conta.</p>';
+  return h;
+}
+function abrirTesouro(){$('#sheet').setAttribute('aria-label','Meu tesouro');var sb=$('#sheetBox'),y=$('#sheet').hidden?0:sb.scrollTop;sb.innerHTML=tesouroHtml();$('#sheet').hidden=false;sb.scrollTop=y;if(!y){var b=sb.querySelector('.x');if(b)b.focus()}}
+var FRASES=['Um dia de cada vez. Hoje já é uma vitória.','Você não precisa resolver tudo agora. Só o próximo passo.','Pedir ajuda é um ato de coragem.','A vontade passa. Você fica.','Cuidar de você também é cuidar de quem você ama.','Respire. Você já atravessou dias difíceis antes.','Cada escolha pequena constrói uma vida nova.','Você merece paz, descanso e carinho.','Recomeçar faz parte do caminho.','Seu valor não depende de um dia ruim.','Devagar também é avançar.','Hoje, seja gentil com você.'];
+function fraseDia(){var d=new Date(),i=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return FRASES[i%FRASES.length]}
+
+
+/* ---------- meus dados e memórias ---------- */
+var MORA=['Sozinha','Com a filha','Com companheiro(a)','Com a família','Com amigos'];
+var ACOMP=['Psicóloga(o)','Psiquiatra','Grupo de apoio (AA)','Médico(a) de família','Nenhum por enquanto'];
+var HORAS=['Manhã','Tarde','Noite','Madrugada'];
+var dadosD=null,memConf=false,chatConf=false;
+function idadeDe(n){if(!n)return null;var d=dparse(n);if(isNaN(d))return null;var h=new Date(),a=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))a--;return a>=0&&a<120?a:null}
+function idade(){var D=S.dados||{};var a=idadeDe(D.nasc);if(a!=null)return a;var n=parseInt(D.idade,10);return n>0&&n<120?n:null}
+function aniversarioHoje(){var n=(S.dados||{}).nasc;if(!n)return false;var p=n.split('-'),h=new Date();return +p[1]===h.getMonth()+1&&+p[2]===h.getDate()}
+function dadosCount(){var D=S.dados||{};return ['idade','nasc','cidade','trab','fe','rotina','saude','mais'].filter(function(k){return D[k]&&String(D[k]).trim()}).length+['mora','acomp','horas'].filter(function(k){return D[k]&&D[k].length}).length}
+function dadosContexto(){
+  var D=S.dados||{},L=[],a=idade();
+  if(a!=null)L.push('Idade: '+a+' anos.');
+  if(D.nasc){var p=D.nasc.split('-');L.push('Aniversário: '+(+p[2])+'/'+(+p[1])+(aniversarioHoje()?' (é HOJE: dê parabéns com carinho).':'.'))}
+  if(D.cidade)L.push('Mora em: '+D.cidade+'.');
+  if(D.trab)L.push('Trabalho ou ocupação: '+D.trab+'.');
+  if(D.mora&&D.mora.length)L.push('Mora: '+D.mora.join(', ')+'.');
+  if(D.fe)L.push('Fé ou espiritualidade: '+D.fe+'.');
+  if(D.acomp&&D.acomp.length)L.push('Acompanhamento: '+D.acomp.join(', ')+'.');
+  if(D.horas&&D.horas.length)L.push('Horários mais difíceis: '+D.horas.join(', ')+'.');
+  if(D.rotina)L.push('Dia a dia: '+D.rotina);
+  if(D.saude)L.push('Sobre a saúde (só para contexto, nunca dê conselho médico): '+D.saude);
+  if(D.mais)L.push('Outras coisas que ela quer que você saiba: '+D.mais);
+  var M=(S.mem||[]).map(function(m){return '- '+m.t});
+  var out=L.length?'Dados pessoais que ela informou:\n'+L.join('\n')+'\n':'';
+  if(M.length)out+='Coisas que você aprendeu com ela em conversas anteriores:\n'+M.join('\n')+'\n';
+  return out;
+}
+function lerDados(){if(!dadosD)return;[['dIdade','idade'],['dNasc','nasc'],['dCidade','cidade'],['dTrab','trab'],['dFe','fe'],['dRotina','rotina'],['dSaude','saude'],['dMais','mais']].forEach(function(x){var e=$('#'+x[0]);if(e)dadosD[x[1]]=e.value.slice(0,x[1]==='mais'||x[1]==='rotina'||x[1]==='saude'?600:80)})}
+function chipsDados(k,L){var v=dadosD[k]||[];return '<div class="opts">'+L.map(function(o){return '<button type="button" class="chip" data-a="dChip" data-k="'+k+'" data-v="'+esc(o)+'" aria-pressed="'+(v.indexOf(o)>=0)+'">'+esc(o)+'</button>'}).join('')+'</div>'}
+function scDados(){
+  var D=dadosD,a=idadeDe(D.nasc);
+  var h='<div class="banner">'+foto('flores','d')+'<div class="ov">Meus dados</div></div><h1 class="h1">Sobre você, '+esc(NM())+'</h1><p class="sub">Tudo é opcional. Quanto mais a Fôlego souber, mais a conversa fica do seu jeito.</p>';
+  h+='<div class="card">'+hh('t','user','O básico')+'<div class="dg"><div><label class="l" for="dIdade">Idade</label><input class="f" id="dIdade" inputmode="numeric" maxlength="3" autocomplete="off" value="'+esc(D.idade||'')+'" placeholder="Ex.: 38"></div><div><label class="l" for="dNasc">Aniversário</label><input class="f" id="dNasc" type="date" max="'+dkey()+'" value="'+esc(D.nasc||'')+'"></div></div>'+(a!=null?'<span class="agechip">Pela data: '+a+' anos</span>':'')+'<p class="note" style="margin-top:6px">No dia do seu aniversário, o app te dá parabéns.</p>';
+  h+='<div class="fld"><label class="l" for="dCidade">Cidade onde mora</label><input class="f" id="dCidade" maxlength="80" autocomplete="off" value="'+esc(D.cidade||'')+'" placeholder="Ex.: Campinas, SP"></div>';
+  h+='<div class="fld"><label class="l" for="dTrab">Trabalho ou ocupação</label><input class="f" id="dTrab" maxlength="80" autocomplete="off" value="'+esc(D.trab||'')+'" placeholder="Ex.: professora, cuido da casa"></div></div>';
+  h+='<div class="card">'+hh('r','users','Com quem você mora?')+chipsDados('mora',MORA)+'</div>';
+  h+='<div class="card">'+hh('a','heart','Fé ou espiritualidade')+'<input class="f" id="dFe" maxlength="80" autocomplete="off" value="'+esc(D.fe||'')+'" placeholder="Ex.: católica, evangélica, espírita, sem religião"></div>';
+  h+='<div class="card">'+hh('b','shield','Você tem acompanhamento?')+chipsDados('acomp',ACOMP)+'</div>';
+  h+='<div class="card">'+hh('p','clock','Qual a hora mais difícil do dia?')+chipsDados('horas',HORAS)+'</div>';
+  h+='<div class="card">'+hh('c','note','Como é o seu dia a dia?')+'<textarea class="f" id="dRotina" maxlength="600" placeholder="Ex.: acordo às 6h, levo a Luiza na escola, trabalho à tarde...">'+esc(D.rotina||'')+'</textarea></div>';
+  h+='<div class="card">'+hh('g','heart','Algo sobre a sua saúde?')+'<textarea class="f" id="dSaude" maxlength="600" placeholder="Ex.: tenho insônia, faço tratamento para pressão">'+esc(D.saude||'')+'</textarea><p class="note" style="margin-top:6px">Só para a Fôlego entender você. Ela não dá conselho médico.</p></div>';
+  h+='<div class="card">'+hh('o','msg','Mais alguma coisa que eu deva saber?')+'<textarea class="f" id="dMais" maxlength="600" placeholder="Qualquer coisa que ajude a Fôlego a te entender">'+esc(D.mais||'')+'</textarea></div>';
+  h+='<div class="row"><button class="btn" type="button" data-a="dSave">Salvar meus dados</button><button class="btn ghost" type="button" data-a="dCancel">Cancelar</button></div>';
+  return h;
+}
+function memHtml(){
+  var M=S.mem||[];
+  var h='<div class="card">'+hh('g','leaf','O que a Fôlego aprendeu')+'<p class="note" style="margin:-4px 0 6px">Coisas que você contou na conversa e a Fôlego guardou para lembrar depois.</p>';
+  if(!M.length)h+='<p>Nada ainda. Quando você contar algo importante na conversa, ela guarda aqui e avisa.</p>';
+  else{
+    h+=M.map(function(m,i){return '<div class="memi"><p>'+esc(m.t)+'</p><button class="x" type="button" data-a="memDel" data-v="'+i+'" aria-label="Apagar: '+esc(m.t)+'">✕</button></div>'}).join('');
+    h+=memConf?'<div class="row" style="margin-top:10px"><button class="btn warn small" type="button" data-a="memAllOk">Apagar tudo</button><button class="btn ghost small" type="button" data-a="memAllNo">Cancelar</button></div>':'<button class="btn ghost small" type="button" data-a="memAll" style="margin-top:10px">Apagar tudo que ela aprendeu</button>';
+  }
+  return h+'</div>';
+}
+function guardarMem(t){
+  t=String(t||'').replace(/\s+/g,' ').trim().slice(0,200);if(!t)return false;
+  S.mem=S.mem||[];if(S.mem.some(function(m){return m.t.toLowerCase()===t.toLowerCase()}))return false;
+  S.mem.push({t:t,ts:Date.now()});if(S.mem.length>40)S.mem=S.mem.slice(-40);salvar();return true;
+}
+
+/* ---------- sobre mim ---------- */
+/* Tudo opcional. Fica no aparelho e na conta da pessoa e só vai para a assistente como contexto da conversa. */
+var QS=[
+ {id:'apelido',c:'t',i:'user',q:'Como você gosta de ser chamada?',h:'Pode ser seu nome ou um apelido carinhoso.',o:[],ph:'Ex.: Rosi',lin:true},
+ {id:'tom',c:'p',i:'chat',q:'Como você prefere que eu converse com você?',h:'Escolha uma ou mais.',o:['Bem carinhosa','Direta e objetiva','Com leveza e humor','Calma e devagar','Com palavras de fé'],ph:'Algo mais sobre o jeito de falar?'},
+ {id:'gostos',c:'a',i:'medal',q:'O que você gosta de fazer?',h:'Coisas que te dão prazer ou te distraem.',o:['Ouvir música','Caminhar','Cozinhar','Ler','Plantas e jardim','Filmes e novelas','Artesanato','Dançar','Cuidar de animais','Orar ou ir à igreja'],ph:'Conte outras coisas que você gosta'},
+ {id:'acalma',c:'c',i:'leaf',q:'O que costuma te acalmar quando a cabeça pesa?',h:'Vou lembrar disso nos momentos difíceis.',o:['Respirar fundo','Música','Tomar banho','Conversar com alguém','Orar','Sair de casa','Escrever','Café ou chá','Dormir um pouco'],ph:'Outra coisa que te ajuda'},
+ {id:'gatilhos',c:'o',i:'wave',q:'Quando a vontade de beber costuma aparecer?',h:'Sem julgamento. Saber isso ajuda a se preparar.',o:['Quando estou sozinha','No fim da tarde ou à noite','Nos fins de semana','Depois de brigas','Em festas','Quando estou cansada','Quando estou triste','Quando estou ansiosa'],ph:'Algum outro momento ou situação?'},
+ {id:'pessoas',c:'r',i:'users',q:'Quem é importante na sua vida?',h:'Pessoas, grupos ou bichinhos que te fazem bem.',o:['Filhos','Netos','Família','Amigas','Companheiro(a)','Animal de estimação','Igreja ou comunidade','Grupo de apoio'],ph:'Se quiser, escreva nomes. Ex.: minha filha Ana'},
+ {id:'sentir',c:'b',i:'heart',q:'Como você tem se sentido nos últimos tempos?',h:'Pode ser mais de um sentimento ao mesmo tempo.',o:['Cansada','Sozinha','Ansiosa','Triste','Esperançosa','Mais forte','Confusa','Em paz'],ph:'Quer contar um pouco mais?'},
+ {id:'sonhos',c:'g',i:'jornada',q:'O que você deseja para a sua vida?',h:'Seus motivos para seguir em frente.',o:['Ter saúde','Ter paz','Família unida','Trabalhar','Viajar','Voltar a estudar','Me sentir bem comigo'],ph:'Conte um sonho ou um plano'},
+ {id:'orgulho',c:'a',i:'medal',q:'Algo de que você se orgulha?',h:'Uma conquista grande ou pequena.',o:[],ph:'Ex.: criei meus filhos, fiquei uma semana sem beber'},
+ {id:'evitar',c:'b',i:'shield',q:'Tem algum assunto que prefere que eu evite ou trate com cuidado?',h:'Vou respeitar.',o:[],ph:'Ex.: não gosto de falar do meu ex'}
+];
+var sbStep=null,sbConfDel=false;
+function sbResp(id){var r=S.sobre&&S.sobre[id];return r&&((r.o&&r.o.length)||(r.t&&r.t.trim()))?r:null}
+function sbCount(){return QS.filter(function(q){return sbResp(q.id)}).length}
+function sbTxt(r){return [].concat(r.o||[]).concat(r.t&&r.t.trim()?[r.t.trim()]:[]).join(', ')}
+function sobreContexto(){
+  var L=QS.map(function(q){var r=sbResp(q.id);return r?'- '+q.q+' '+sbTxt(r):''}).filter(Boolean);
+  if(!L.length)return 'Ela ainda não preencheu a parte Sobre mim. Se fizer sentido, convide com leveza a contar mais sobre ela usando abrir_tela com "sobre". ';
+  return 'O que ela contou sobre si na parte Sobre mim (use para personalizar a conversa com naturalidade: fale do jeito que ela prefere, sugira coisas que ela gosta e que a acalmam, lembre das pessoas e dos sonhos dela quando ajudar, respeite os assuntos a evitar; não repita tudo nem leia como lista):\n'+L.join('\n')+'\n';
+}
+function lerSbTexto(){var t=$('#sbt');if(t&&sbStep!=null&&QS[sbStep]){var q=QS[sbStep];S.sobre[q.id]=S.sobre[q.id]||{o:[],t:''};S.sobre[q.id].t=t.value.slice(0,500)}}
+function sbChecaRisco(){var q=QS[sbStep],r=q&&S.sobre[q.id];if(r&&r.t&&RISCO.test(norm(r.t)))abrirSheet()}
+function scSobre(){
+  var n=QS.length,c=sbCount(),h='';
+  if(sbStep==null){
+    h+='<div class="heroimg" style="height:210px">'+foto('praia','s')+'<div class="ov"><h1>Conte sobre você, '+esc(NM())+'</h1><p>Assim a Fôlego te conhece e conversa melhor com você.</p></div></div><h1 class="h1" hidden>Sobre mim</h1>';
+    h+='<div class="card invite"><div class="priv">'+badge('g','shield')+'<p><b>Um espaço seguro.</b> Suas respostas ficam só no seu aparelho e na sua conta. Elas servem apenas para a assistente conversar do seu jeito. Responda só o que quiser: dá para pular, mudar ou apagar tudo.</p></div></div>';
+    var dc=dadosCount(),ag=idade();
+    h+='<button class="card instcard" type="button" data-a="dOpen">'+badge('t','user')+'<span style="flex:1"><b style="display:block">Meus dados</b><span class="note">'+(dc?(ag!=null?ag+' anos · ':'')+dc+' informações preenchidas':'Idade, aniversário, cidade, trabalho, rotina e mais')+'</span></span><span class="btn ghost small" aria-hidden="true">'+(dc?'Editar':'Preencher')+'</span></button>';
+    h+=memHtml();
+    if(c){
+      h+='<div class="card">'+hh('p','note','Suas respostas')+'<p class="note" style="margin:-4px 0 6px">'+c+' de '+n+' respondidas</p>';
+      QS.forEach(function(q,i){var r=sbResp(q.id);h+='<div class="ans">'+badge(q.c,q.i).replace('bd ','bd sm ')+'<div class="tx"><b>'+esc(q.q)+'</b><span>'+(r?esc(sbTxt(r)):'Sem resposta')+'</span></div><button class="btn ghost small" type="button" data-a="sbGo" data-v="'+i+'" aria-label="Mudar resposta: '+esc(q.q)+'">'+(r?'Mudar':'Responder')+'</button></div>'});
+      h+='</div><button class="btn" type="button" data-a="go" data-to="chat" style="margin-bottom:10px">'+ic('chat')+'Conversar com a Fôlego</button>';
+      if(c<n)h+='<button class="btn ghost" type="button" data-a="sbGo" data-v="'+QS.findIndex(function(q){return !sbResp(q.id)})+'" style="margin-bottom:10px">Continuar respondendo</button>';
+      h+=sbConfDel?'<div class="card crisis"><p><b>Apagar todas as respostas?</b> Isso não pode ser desfeito.</p><div class="row"><button class="btn warn" type="button" data-a="sbDelOk">Apagar tudo</button><button class="btn ghost" type="button" data-a="sbDelNo">Cancelar</button></div></div>':'<button class="btn ghost" type="button" data-a="sbDel">Apagar minhas respostas</button>';
+    }else{
+      h+='<div class="card">'+hh('a','note','Como funciona')+'<p>São '+n+' perguntas curtas sobre o que você gosta, o que te acalma, as pessoas importantes e os seus sonhos. Leva uns 5 minutos.</p></div>';
+      h+='<button class="btn" type="button" data-a="sbGo" data-v="0">Começar</button>';
+    }
+    return h;
+  }
+  if(sbStep==='dados')return scDados();
+  if(sbStep==='fim'){
+    h+='<div class="heroimg" style="height:200px">'+foto('sol','s')+'<div class="ov"><h1>Obrigada, '+esc(NM())+'</h1><p>Agora a Fôlego te conhece melhor.</p></div></div><h1 class="h1" hidden>Pronto</h1>';
+    h+='<div class="card">'+hh('g','check','Tudo guardado')+'<p>Você respondeu '+c+' de '+n+' perguntas. Pode mudar ou completar quando quiser, aqui em Sobre mim.</p></div>';
+    h+='<button class="btn" type="button" data-a="go" data-to="chat" style="margin-bottom:10px">'+ic('chat')+'Conversar com a Fôlego</button><button class="btn ghost" type="button" data-a="sbGo" data-v="intro">Ver minhas respostas</button>';
+    return h;
+  }
+  var q=QS[sbStep],r=S.sobre[q.id]||{o:[],t:''};
+  h+='<h1 class="h1">Sobre mim</h1><div class="stepn"><span>Pergunta '+(sbStep+1)+' de '+n+'</span><span>Tudo é opcional</span></div><div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+(sbStep+1)+'"><i style="width:'+((sbStep+1)/n*100)+'%"></i></div>';
+  h+='<div class="card qcard">'+hh(q.c,q.i,esc(q.q))+'<p class="qhelp">'+esc(q.h)+'</p>';
+  if(q.o.length)h+='<div class="opts" role="group" aria-label="Opções">'+q.o.map(function(o){return '<button type="button" class="chip" data-a="sbChip" data-v="'+esc(o)+'" aria-pressed="'+((r.o||[]).indexOf(o)>=0)+'">'+esc(o)+'</button>'}).join('')+'</div>';
+  h+='<label class="l" for="sbt">'+(q.o.length?'Com as suas palavras (opcional)':'Sua resposta (opcional)')+'</label>';
+  h+=q.lin?'<input class="f" id="sbt" maxlength="60" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(r.t||(q.id==='apelido'?NM():''))+'">':'<textarea class="f" id="sbt" maxlength="500" placeholder="'+esc(q.ph)+'">'+esc(r.t||'')+'</textarea><div class="cnt">Até 500 letras</div>';
+  h+='</div><div class="qnav"><button class="btn ghost" type="button" data-a="sbPrev">'+(sbStep===0?'Sair':'Voltar')+'</button><button class="btn" type="button" data-a="sbNext">'+(sbStep===n-1?'Concluir':'Próxima')+'</button><button class="skip" type="button" data-a="sbSkip">Pular esta pergunta</button></div>';
+  h+='<p class="note" style="margin-top:10px">Se estiver em sofrimento agora, toque em Preciso de ajuda no topo.</p>';
+  return h;
+}
+function cardSobre(){
+  var c=sbCount(),n=QS.length;
+  if(c>=n)return '<button class="jcard" type="button" data-a="go" data-to="sobre"><div class="crow">'+badge('p','user')+'<div class="t"><b>Sobre mim</b><p style="margin:2px 0 0">Ver ou mudar o que você contou</p></div></div></button>';
+  return '<button class="jcard" type="button" data-a="go" data-to="sobre"><div class="crow">'+badge('p','user')+'<div class="t"><b>Conte sobre você</b><p style="margin:2px 0 6px">'+(c?'Você respondeu '+c+' de '+n+'. Continue quando quiser.':'Assim a Fôlego te conhece e conversa melhor com você.')+'</p><div class="prog" style="margin:0"><i style="width:'+(c/n*100)+'%"></i></div></div></div></button>';
+}
+
+/* ---------- navegação ---------- */
+var NAV=[['inicio','Início'],['calma','Calma'],['chat','Conversar'],['checkin','Check-in'],['sobrio','Jornada']];
+var NAVH={inicio:'t',calma:'g',chat:'p',checkin:'b',sobrio:'o'};
+var NAVIC={inicio:'inicio',calma:'calma',chat:'chat',checkin:'check',sobrio:'jornada'};
+var TELAS={sobre:scSobre,sobrio:scSobrio,inicio:scInicio,calma:scCalma,musica:scMusica,contatos:scContatos,checkin:scCheckin,resultado:scResultado,padroes:scPadroes,respirar:scRespirar,chat:scChat};
+function limparTimers(){timers.forEach(function(f){try{f()}catch(e){}});timers=[]}
+function render(){
+  aplicarTema();atualizaAvatar();var m=$('#main');
+  m.className=S.screen==='chat'?'chatmode':'';
+  m.innerHTML=(TELAS[S.screen]||scInicio)();
+  var cur=S.screen==='resultado'?'checkin':(['musica','contatos','respirar','padroes','sobre'].indexOf(S.screen)>=0?'':S.screen);
+  $('#nav').innerHTML=NAV.map(function(n){return '<button type="button" data-a="go" data-to="'+n[0]+'"'+(cur===n[0]?' aria-current="page"':'')+'><span class="bd sm '+NAVH[n[0]]+'">'+ic(NAVIC[n[0]])+'</span><span>'+n[1]+'</span></button>'}).join('');
+  if(S.screen==='calma'){tickWait();var iv=setInterval(tickWait,1000);timers.push(function(){clearInterval(iv)});var wb=$('#waitBox');if(wb)wb.innerHTML=waitHtml()}
+  if(S.screen==='sobrio'||S.screen==='inicio'){var ivj=setInterval(tickJornada,30000);timers.push(function(){clearInterval(ivj)})}
+  if(S.screen==='chat'){
+    if(!chat.length)chat.push({role:'assistant',content:'Oi, '+NM()+'. Eu sou a Fôlego, uma assistente de apoio. Não sou profissional de saúde. Pode falar ou escrever como você está agora.'+(sbCount()?'':' Se quiser, conte um pouco sobre você para eu te conhecer melhor.'),acao:sbCount()?null:'sobre'});
+    renderMsgs();
+    var ci=$('#cin');if(ci)ci.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=ci.value;ci.value='';enviar(v)}});
+  }
+}
+function go(to){
+  limparTimers();try{if(tts)tts.stop()}catch(e){}
+  if(to==='checkin')draft=novoDraft();
+  if(to==='sobre'){sbStep=null;sbConfDel=false;memConf=false;dadosD=null}
+  chatConf=false;
+  if(to==='contatos'){edCont=null;contErr=''}
+  if(to!=='sobrio'){editPerfil=false;confirmSlip=false;aposDeslize=false;formC=null;confDel=null;calSel=null}
+  S.screen=to;render();var m=$('#main');m.scrollTop=0;m.focus({preventScroll:true});if(to!=='chat'){void m.offsetWidth;m.classList.add('anim')}
+}
+function comScroll(){var m=$('#main'),y=m.scrollTop;render();m.scrollTop=y}
+
+/* ---------- ações ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,D=b.dataset;
+  if(a==='go'){if(!$('#sheet').hidden)$('#sheet').hidden=true;if(D.to==='sobrio')jtab=D.tab||jtab||'resumo';go(D.to)}
+  else if(a==='sbGo'){lerSbTexto();sbStep=D.v==='intro'?null:+D.v;sbConfDel=false;render();$('#main').scrollTop=0;var f=$('#sbt');if(f&&D.v!=='0'&&D.v!=='intro')f.focus({preventScroll:true})}
+  else if(a==='sbChip'){var q0=QS[sbStep];lerSbTexto();var r0=S.sobre[q0.id]=S.sobre[q0.id]||{o:[],t:''};r0.o=r0.o||[];var ix0=r0.o.indexOf(D.v);if(ix0>=0)r0.o.splice(ix0,1);else r0.o.push(D.v);comScroll()}
+  else if(a==='sbNext'){lerSbTexto();salvar();sbChecaRisco();sbStep=sbStep>=QS.length-1?'fim':sbStep+1;render();$('#main').scrollTop=0}
+  else if(a==='sbPrev'){lerSbTexto();salvar();sbStep=sbStep===0?null:sbStep-1;render();$('#main').scrollTop=0}
+  else if(a==='sbSkip'){sbStep=sbStep>=QS.length-1?'fim':sbStep+1;salvar();render();$('#main').scrollTop=0}
+  else if(a==='sbDel'){sbConfDel=true;comScroll()}
+  else if(a==='sbDelNo'){sbConfDel=false;comScroll()}
+  else if(a==='sbDelOk'){S.sobre={};sbConfDel=false;salvar();comScroll()}
+  else if(a==='help')abrirSheet();
+  else if(a==='tema')abrirTema();
+  else if(a==='dOpen'){dadosD=JSON.parse(JSON.stringify(S.dados||{}));sbStep='dados';render();$('#main').scrollTop=0}
+  else if(a==='dChip'){lerDados();var L0=dadosD[D.k]=dadosD[D.k]||[],i0=L0.indexOf(D.v);if(i0>=0)L0.splice(i0,1);else{if(D.v==='Nenhum por enquanto')L0.length=0;else{var nx=L0.indexOf('Nenhum por enquanto');if(nx>=0)L0.splice(nx,1)}L0.push(D.v)}comScroll()}
+  else if(a==='dSave'){lerDados();var di=parseInt(dadosD.idade,10);dadosD.idade=di>0&&di<120?String(di):'';Object.keys(dadosD).forEach(function(k){if(typeof dadosD[k]==='string')dadosD[k]=dadosD[k].trim()});S.dados=dadosD;dadosD=null;salvar();if(RISCO.test(norm([S.dados.rotina,S.dados.saude,S.dados.mais].join(' '))))abrirSheet();sbStep=null;render();$('#main').scrollTop=0;toast('Seus dados foram salvos')}
+  else if(a==='dCancel'){dadosD=null;sbStep=null;render();$('#main').scrollTop=0}
+  else if(a==='memDel'){S.mem.splice(+D.v,1);salvar();comScroll();toast('Apagado')}
+  else if(a==='memAll'){memConf=true;comScroll()}
+  else if(a==='memAllNo'){memConf=false;comScroll()}
+  else if(a==='memAllOk'){S.mem=[];memConf=false;salvar();comScroll();toast('Tudo que ela aprendeu foi apagado')}
+  else if(a==='memVer'){go('sobre')}
+  else if(a==='chatClr'){chatConf=true;var v0=($('#cin')||{}).value||'';render();var ci0=$('#cin');if(ci0)ci0.value=v0}
+  else if(a==='chatClrNo'){chatConf=false;var v1=($('#cin')||{}).value||'';render();var ci1=$('#cin');if(ci1)ci1.value=v1}
+  else if(a==='chatClrOk'){try{if(tts)tts.stop()}catch(e){}chat=[];chatConf=false;render();toast('Conversa apagada')}
+  else if(a==='inst'){instOS=null;abrirInst()}
+  else if(a==='instNow'){if(instEvt){instEvt.prompt();instEvt.userChoice.finally(function(){instEvt=null;fecharSheet()})}}
+  else if(a==='instOS'){instOS=D.v;$('#sheetBox').innerHTML=instHtml()}
+  else if(a==='tesouro'){fotoMsg='';abrirTesouro()}
+  else if(a==='fotoPadrao'){fotoTes=null;guardarFoto();fotoMsg='Sua foto foi tirada do app.';render();abrirTesouro()}
+  else if(a==='famSave'){S.fam={filha:($('#famF').value||'').trim().slice(0,40),legenda:($('#famL').value||'').trim().slice(0,60)};salvar();fotoMsg='Salvo.';render();abrirTesouro()}
+  else if(a==='setTema'){S.tema=D.v;salvar();aplicarTema();var sb=$('#sheetBox'),y=sb.scrollTop;sb.innerHTML=temaHtml();sb.scrollTop=y;var nb=sb.querySelector('[data-v="'+D.v+'"]');if(nb)nb.focus()}
+  else if(a==='closeSheet')fecharSheet();
+  else if(a==='scale'){draft[D.k]=+D.v;comScroll()}
+  else if(a==='bebi'){draft.bebi=D.v==='sim'?true:D.v==='nao'?false:'x';comScroll()}
+  else if(a==='risco'){draft.risco=D.v==='sim';comScroll()}
+  else if(a==='saveCheck'){
+    if(!(draft.humor&&draft.ans&&draft.bere&&draft.sono))return;
+    var n=$('#nota');if(n)draft.nota=n.value;
+    draft.ts=Date.now();S.entries[dkey()]=draft;salvar();lastResult=sinais();
+    if(draft.risco)abrirSheet();
+    go('resultado');
+  }
+  else if(a==='savePerfil'){
+    var nome=($('#pn').value||'').trim(),ds=$('#pd').value||dkey();
+    var ini=ds===dkey()?Date.now():dparse(ds).getTime();if(ini>Date.now())ini=Date.now();
+    var gd=parseFloat(String($('#pg').value||'0').replace(',','.'))||0,dq=parseInt($('#pq').value,10)||0;
+    S.perfil={nome:nome,inicio:ini,gastoDia:Math.max(0,gd),dosesDia:Math.max(0,dq),porque:($('#pp').value||'').trim()};
+    editPerfil=false;salvar();comScroll();
+  }
+  else if(a==='editPerfil'){editPerfil=true;comScroll()}
+  else if(a==='cancelPerfil'){editPerfil=false;comScroll()}
+  else if(a==='novoC'){abrirForm(novoFormC(D.date))}
+  else if(a==='cO'){formC.o=formC.o===D.v?'':D.v;comScroll()}
+  else if(a==='cP'){var ix=formC.p.indexOf(D.v);if(ix>=0)formC.p.splice(ix,1);else formC.p.push(D.v);comScroll()}
+  else if(a==='cancelC'){formC=null;comScroll()}
+  else if(a==='saveC'){
+    var f=formC;if(!f)return;
+    var _d=$('#cd'),_h=$('#ch'),_q=$('#cq'),_n=$('#cn');if(_d&&_d.value)f.date=_d.value;if(_h&&_h.value)f.time=_h.value;if(_q)f.q=_q.value;if(_n)f.n=_n.value;
+    var tt=(f.time||'12:00').split(':'),dd=dparse(f.date||dkey());dd.setHours(+tt[0]||0,+tt[1]||0,0,0);
+    var ts=Math.min(dd.getTime(),Date.now());
+    var item={id:f.id||('k'+Date.now()),ts:ts,o:f.o,q:(f.q||'').trim(),p:f.p.slice(),n:(f.n||'').trim()};
+    if(f.id)S.consumos=S.consumos.map(function(c){return c.id===f.id?item:c});else{S.consumos.push(item);aposDeslize=true}
+    formC=null;salvar();
+    if(aposDeslize){jtab='resumo'}
+    render();$('#main').scrollTop=0;
+  }
+  else if(a==='editC'){var c0=S.consumos.filter(function(c){return c.id===D.id})[0];if(c0){var dt0=new Date(c0.ts);formC={id:c0.id,date:dkey(dt0),time:pad2(dt0.getHours())+':'+pad2(dt0.getMinutes()),o:c0.o||'',q:c0.q||'',p:(c0.p||[]).slice(),n:c0.n||''};comScroll();$('#main').scrollTop=0}}
+  else if(a==='delC'){confDel=D.id;comScroll()}
+  else if(a==='delNo'){confDel=null;comScroll()}
+  else if(a==='delOk'){S.consumos=S.consumos.filter(function(c){return c.id!==D.id});confDel=null;salvar();comScroll()}
+  else if(a==='jtab'){jtab=D.v;formC=null;comScroll()}
+  else if(a==='calPrev'){calM.m--;if(calM.m<0){calM.m=11;calM.y--}comScroll()}
+  else if(a==='calNext'){calM.m++;if(calM.m>11){calM.m=0;calM.y++}comScroll()}
+  else if(a==='calDay'){calSel=calSel===D.k?null:D.k;comScroll()}
+  else if(a==='addC'){edCont='novo';contErr='';comScroll();var f0=$('#cN');if(f0)f0.focus()}
+  else if(a==='edC2'){edCont=D.id;contErr='';comScroll();var f1=$('#cT');if(f1)f1.focus()}
+  else if(a==='cancelCont'){edCont=null;contErr='';comScroll()}
+  else if(a==='saveCont'){
+    var nm=($('#cN').value||'').trim(),tl=($('#cT').value||'').trim(),rl=($('#cR').value||'').trim(),dg=tl.replace(/\D/g,'');
+    if(!nm)contErr='Escreva o nome da pessoa.';
+    else if(!dg)contErr='Escreva o número com DDD para o WhatsApp funcionar.';
+    else if(!digitos(tl))contErr='Confira o número: use o DDD e o número do celular, por exemplo 11 91234-5678.';
+    else contErr='';
+    if(contErr){comScroll();return}
+    if(D.id==='novo')S.contacts.push({id:'c'+Date.now(),nome:nm,tel:tl,rel:rl});
+    else S.contacts=S.contacts.map(function(c){return c.id===D.id?{id:c.id,nome:nm,tel:tl,rel:rl,fav:c.fav}:c});
+    edCont=null;salvar();comScroll();toast('Contato de '+nm+' salvo');
+  }
+  else if(a==='favC'){var was=S.contacts.filter(function(c){return c.id===D.id})[0];var on=!(was&&was.fav);S.contacts.forEach(function(c){c.fav=on&&c.id===D.id});salvar();comScroll();if(on&&was)toast(was.nome+' é o contato principal')}
+  else if(a==='msgSel'){S.msgWa=MSGS[+D.v];salvar();comScroll();toast('Mensagem escolhida')}
+  else if(a==='msgSave'){var mt=($('#msgT').value||'').trim();if(mt)S.msgWa=mt.slice(0,300);salvar();comScroll();toast('Mensagem salva')}
+  else if(a==='rmC'){S.contacts=S.contacts.filter(function(c){return c.id!==D.id});edCont=null;salvar();comScroll();toast('Contato removido')}
+  else if(a==='savePl'){
+    var v=($('#plink').value||'').trim(),msg=$('#plmsg');
+    if(v&&!/^https:\/\//.test(v)){msg.textContent='O link precisa começar com https://';return}
+    S.playlist=v;salvar();comScroll();
+  }
+  else if(a==='startWait'){wait=Date.now()+15*60000;tickWait()}
+  else if(a==='stopWait'){wait=null;tickWait()}
+  else if(a==='scene'){scene=D.v;comScroll()}
+  else if(a==='startBreath')iniciarRespirar();
+  else if(a==='stopBreath'){if(window.__pararResp)window.__pararResp()}
+  else if(a==='send'){var ci=$('#cin');if(ci){var v2=ci.value;ci.value='';enviar(v2)}}
+  else if(a==='voz'){voiceOn=!voiceOn;if(!voiceOn&&tts){try{tts.stop()}catch(e){}}b.textContent='Voz: '+(voiceOn?'ligada':'desligada')}
+  else if(a==='chip'){if(D.t==='ajuda')abrirSheet();else go(D.t)}
+  else if(a==='mic'&&dict){
+    try{
+      if(b.classList.contains('rec')){dict.stop()}
+      else{try{if(tts)tts.stop()}catch(e){}pendingVoice='';dict.start().catch(function(){})}
+    }catch(er){}
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;if(t.id==='fotoIn'){lerFoto(t.files&&t.files[0]);return}
+  if(!t.dataset||!t.dataset.c)return;
+  var c=S.contacts.filter(function(x){return x.id===t.dataset.id})[0];if(!c)return;
+  c[t.dataset.c]=t.value.trim();salvar();
+});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='cT'){var pv=$('#cPrev');if(pv)pv.innerHTML=prevNum(t.value)}if(t.id==='nota'&&draft)draft.nota=t.value;if(formC){if(t.id==='cd')formC.date=t.value;else if(t.id==='ch')formC.time=t.value;else if(t.id==='cq')formC.q=t.value;else if(t.id==='cn')formC.n=t.value}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#sheet').hidden)fecharSheet();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tes')){e.preventDefault();e.target.click()}});
+$('#sheet').addEventListener('click',function(e){if(e.target.id==='sheet')fecharSheet()});
+
+/* ---------- capacidades (voz) ---------- */
+async function iniciarVoz(){
+  if(!(window.claude&&window.claude.use))return;
+  try{tts=await window.claude.use('tts')}catch(e){tts=null}
+  try{
+    dict=await window.claude.use('dictation');
+    if(dict){
+      dict.onFinal(function(o){pendingVoice+=(pendingVoice?' ':'')+o.text;var i=$('#cin');if(i)i.value=pendingVoice});
+      dict.onState(function(o){
+        var mb=$('#micBtn');if(mb){mb.classList.toggle('rec',o.state==='listening');mb.setAttribute('aria-label',o.state==='listening'?'Parar de falar':'Falar')}
+        if(o.state==='idle'&&pendingVoice){var t=pendingVoice;pendingVoice='';var i=$('#cin');if(i)i.value='';enviar(t)}
+      });
+      var mb2=$('#micBtn');if(mb2)mb2.hidden=false;
+    }
+  }catch(e){dict=null}
+}
+
+/* ---------- início ---------- */
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {screen:S.screen==='respirar'?'inicio':S.screen,chat:chat.filter(function(m){return !m.err}).slice(-30)}});
+function start(d){
+  carregarLocal();
+  if(d&&d.chat&&d.chat.length)chat=d.chat;
+  if(d&&d.screen&&TELAS[d.screen])S.screen=d.screen;
+  render();iniciarVoz();iniciarDb();
+}
+if(hot&&hot.ready)hot.ready(function(d){start(d||{})});else start({});
+})();
+</script>
+</body>
+</html>
