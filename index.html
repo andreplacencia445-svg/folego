@@ -573,9 +573,19 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612202141',swReg=null;
+var VERSAO='202612202143',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
+function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
+var buscando=false;
+function buscarAtualizacao(){if(buscando)return;var b=document.getElementById('btnAtu');
+if(!navigator.onLine){toast('Sem internet agora. Conecte e toque de novo.');return}
+buscando=true;if(b)b.style.opacity='.6';toast('Procurando atualização…');
+fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+if(j&&j.v&&j.v!==VERSAO){toast('Versão nova encontrada! Atualizando…');var limpa=window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):Promise.resolve();
+limpa.then(function(){return swReg?swReg.update():null}).catch(function(){}).then(function(){try{sessionStorage.setItem('folego-rl',j.v)}catch(e){}setTimeout(function(){location.reload()},900)})}
+else{buscando=false;if(b)b.style.opacity='';toast('Tudo certo! Você já tem a versão mais nova.')}
+}).catch(function(){buscando=false;if(b)b.style.opacity='';toast('Não deu para conferir agora. Tente de novo daqui a pouco.')})}
 function checaVersao(){if(!navigator.onLine)return;fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===VERSAO)return;if(swReg)swReg.update().catch(function(){});var ae=document.activeElement,digitando=ae&&/INPUT|TEXTAREA/.test(ae.tagName);var ja=null;try{ja=sessionStorage.getItem('folego-rl')}catch(e){}if(!digitando&&ja!==j.v){try{sessionStorage.setItem('folego-rl',j.v)}catch(e){}setTimeout(function(){location.reload()},400)}else bannerNovo()}).catch(function(){})}
 window.addEventListener('load',function(){setTimeout(checaVersao,1500)});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersao()});
@@ -622,6 +632,7 @@ var IC={
  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 2.700 3 6"/>',
  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.9-4L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 4L21 15"/><path d="M21 20v-5h-5"/>',
  wave:'<path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity=".6"/><path d="M3 7c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity=".6"/>',
  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
@@ -881,6 +892,7 @@ function scInicio(){
   h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Por voz ou escrevendo</span></button><button class="tile b" type="button" data-a="go" data-to="checkin">'+badge('b','check')+'<b>Check-in de hoje</b><span>Leva 1 minuto</span></button><button class="tile t" type="button" data-a="go" data-to="respirar">'+badge('t','wind')+'<b>Respirar</b><span>2 minutos</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Música calma</b><span>Sandy &amp; Junior e mais</span></button><button class="tile o" type="button" data-a="go" data-to="contatos">'+badge('o','users')+'<b>Quem posso chamar</b><span>Seus contatos</span></button><button class="tile a" type="button" data-a="go" data-to="padroes">'+badge('a','chart')+'<b>Minha semana</b><span>Seus padrões</span></button></div>';
   if(!STANDALONE)h+='<button class="card instcard" type="button" data-a="inst">'+badge('b','phone')+'<span><b style="display:block">Usar como aplicativo</b><span class="note">Coloque o Fôlego na tela de início do '+(IOS?'iPhone':ANDROID?'celular':'iPhone ou Android')+'</span></span></button>';
   h+=cardGrat();
+  h+='<button class="card instcard" type="button" data-a="atualizar" id="btnAtu">'+badge('t','refresh')+'<span style="flex:1"><b style="display:block">Atualizar o app</b><span class="note">Buscar novidades e versões novas · '+versaoTxt()+'</span></span></button>';
   h+='<p class="note">Este app é um apoio e não substitui psicólogo, psiquiatra ou serviço de saúde.</p><p class="credit">Fotos: Unsplash, uso gratuito. Seus dados ficam só neste celular.</p>';
   return h;
 }
@@ -1516,6 +1528,7 @@ document.addEventListener('click',function(e){
   else if(a==='chatClrNo'){chatConf=false;var v1=($('#cin')||{}).value||'';render();var ci1=$('#cin');if(ci1)ci1.value=v1}
   else if(a==='chatClrOk'){try{if(tts)tts.stop()}catch(e){}chat=[];chatConf=false;render();toast('Conversa apagada')}
   else if(a==='inst'){instOS=null;abrirInst()}
+  else if(a==='atualizar'){buscarAtualizacao()}
   else if(a==='instNow'){if(instEvt){instEvt.prompt();instEvt.userChoice.finally(function(){instEvt=null;fecharSheet()})}}
   else if(a==='instOS'){instOS=D.v;$('#sheetBox').innerHTML=instHtml()}
   else if(a==='tesouro'){fotoMsg='';abrirTesouro()}
