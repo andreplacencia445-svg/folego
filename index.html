@@ -478,6 +478,43 @@ input,textarea,select{font-size:16px!important}
 .grat input{margin-bottom:8px}
 .gl{padding:8px 0;border-top:1px solid var(--line)}.gl:first-of-type{border-top:0}.gl b{font-size:14px;color:var(--muted);display:block}
 @media (prefers-reduced-motion:reduce){.wave svg{animation:none}}
+
+/* ---- Ícones com brilho e profundidade ---- */
+.bd{position:relative;overflow:hidden;box-shadow:0 7px 14px -7px rgba(20,30,60,.55),inset 0 -2px 0 rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.35)}
+.bd::after{content:'';position:absolute;left:-25%;top:-62%;width:150%;height:100%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+.bd svg{position:relative;z-index:1;stroke-width:2.15;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+/* ---- Seu corpo agradece ---- */
+.chero{border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,#F43F5E,#F97316 55%,#F59E0B);box-shadow:0 14px 30px -14px rgba(244,63,94,.7);position:relative;overflow:hidden;margin-bottom:14px}
+.chero::after{content:'';position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
+.chero small{font-weight:700;opacity:.92;letter-spacing:.02em}
+.chero h2{color:#fff;font-size:1.55rem;line-height:1.15;margin:4px 0 6px}
+.chero p{color:#fff;margin:0;opacity:.95}
+.chero .num{font-size:2.6rem;font-weight:800;line-height:1;margin:10px 0 2px}
+.fig{display:flex;gap:14px;align-items:center}
+.fig svg.org{width:116px;height:116px;flex:none}
+.fbar{height:12px;border-radius:99px;background:rgba(180,83,9,.14);overflow:hidden;margin:10px 0 6px}
+.fbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FBBF24,#F97316,#E11D48);transition:width .8s}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.otile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:0;border-radius:20px;padding:14px;cursor:pointer;background:var(--card,#fff);box-shadow:var(--sh);color:inherit;font:inherit;position:relative;overflow:hidden}
+.otile::before{content:'';position:absolute;inset:0;background:var(--oc);opacity:.10;pointer-events:none}
+.otile svg.org{width:52px;height:52px}
+.otile b{font-size:1.02rem}
+.otile .note{font-size:.86rem;line-height:1.3}
+.odots{display:flex;gap:4px}
+.odots i{width:16px;height:6px;border-radius:9px;background:rgba(120,130,150,.25)}
+.odots i.ok{background:var(--oc)}
+.oshead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.oshead svg.org{width:72px;height:72px;flex:none}
+.oetapa{display:flex;gap:12px;padding:0 0 14px;position:relative}
+.oetapa .dot{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:rgba(120,130,150,.18);color:transparent}
+.oetapa.ok .dot{background:var(--oc);color:#fff}
+.oetapa:not(:last-child)::before{content:'';position:absolute;left:12px;top:28px;bottom:2px;width:2px;background:rgba(120,130,150,.22)}
+.oetapa p{margin:2px 0 0}
+.oetapa.ok b{color:var(--oc)}
+.ccard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit}
+.ccard svg.org{width:64px;height:64px;flex:none}
+.fontes a{display:block;padding:4px 0}
+
 </style>
 <div id="app">
   <header class="top">
@@ -573,7 +610,7 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612202143',swReg=null;
+var VERSAO='202612211510',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
 function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
@@ -608,7 +645,7 @@ function temaHtml(){
     var c=PV[t[0]],pv=c?'<div class="pv" style="background:'+c[0]+'"><i></i><u style="background:'+c[1]+'"></u><em><span style="background:linear-gradient(135deg,#34D399,#059669)"></span><span style="background:linear-gradient(135deg,#60A5FA,#2563EB)"></span><span style="background:linear-gradient(135deg,#FB7185,#E11D48)"></span></em></div>':'<div class="pv" style="background:linear-gradient(110deg,#F3F6FB 50%,#0F1522 50%)"><i></i><u style="background:linear-gradient(110deg,#FFFFFF 50%,#18202F 50%)"></u></div>';
     return '<button type="button" class="tm" data-a="setTema" data-v="'+t[0]+'" aria-pressed="'+((S.tema||'auto')===t[0])+'">'+pv+'<b>'+t[1]+((S.tema||'auto')===t[0]?' <span class="ok">✓</span>':'')+'</b><small>'+t[2]+'</small></button>';
   }).join('');
-  return h+'</div><button class="btn ghost" type="button" data-a="inst" style="margin-bottom:10px">'+ic('phone')+'Usar como aplicativo no celular</button><button class="btn" type="button" data-a="closeSheet">Pronto</button>';
+  return h+'</div><button class="btn ghost" type="button" data-a="inst" style="margin-bottom:10px">'+ic('phone')+'Usar como aplicativo no celular</button><button class="btn ghost" type="button" data-a="atualizar" style="margin-bottom:10px">'+ic('refresh')+'Atualizar o app ('+versaoTxt()+')</button><button class="btn" type="button" data-a="closeSheet">Pronto</button>';
 }
 function abrirTema(){$('#sheet').setAttribute('aria-label','Aparência');$('#sheetBox').innerHTML=temaHtml();$('#sheet').hidden=false;var b=$('#sheetBox .x');if(b)b.focus()}
 
@@ -726,6 +763,127 @@ var MARCOS=[1,3,7,14,30,60,90,180,365];
 var MOTIVOS=['Ansiedade','Tristeza','Social','Tédio','Briga','Hábito','Comemoração','Outro'];
 var BEBIDAS=['Cerveja','Vinho','Destilado','Outro'];
 var NMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* ===== Seu corpo agradece: recuperação do corpo com base científica ===== */
+var ORG_FONTES={
+ niaaa:['NIAAA (Instituto Nacional de Álcool dos EUA): revisão sobre fígado e álcool','https://arcr.niaaa.nih.gov/media/671/download'],
+ ns:['NPR: experimento de 5 semanas sem álcool (gordura no fígado)','https://www.npr.org/sections/thesalt/2014/01/21/264568151/dry-january-giving-up-booze-for-a-month-does-have-benefits'],
+ fig1m:['PubMed: efeitos no fígado de 1 mês sem álcool','https://pubmed.ncbi.nlm.nih.gov/29726886/'],
+ mehta:['PubMed: Mehta e colegas, BMJ Open 2018 (1 mês sem álcool)','https://pubmed.ncbi.nlm.nih.gov/29730627/'],
+ ende:['PubMed: Ende e colegas, 2012 (cérebro em 14 dias)','https://pubmed.ncbi.nlm.nih.gov/23072363/'],
+ ende2:['PubMed: córtex cerebral nas primeiras semanas','https://pubmed.ncbi.nlm.nih.gov/26343988/'],
+ fa:['PubMed: Voskoboinik e colegas, NEJM 2020 (arritmia)','https://pubmed.ncbi.nlm.nih.gov/31893513/'],
+ sono:['Revisão: álcool, sono e recuperação','https://neuro.psychiatryonline.org/doi/10.1176/appi.neuropsych.16110307'],
+ bio:['Current Psychiatry: exames de sangue e álcool (GGT e VCM)','https://mdedge.com/currentpsychiatry/article/63274/mental-health/im-sober-doctor-really-best-biomarkers-underreported'],
+ iarc:['OMS/IARC, 2023: parar ou reduzir o álcool e o câncer','https://www.iarc.who.int/faq/iarc-handbooks-of-cancer-prevention-volume-20a-reduction-or-cessation-of-alcohol-consumption'],
+ abst:['Harvard Health: abstinência do álcool','https://www.health.harvard.edu/a-to-z/alcohol-withdrawal-a-to-z']
+};
+var ORGS=[
+ {k:'figado',n:'Fígado',c:'#EA580C',
+  faz:'O fígado é quem limpa o álcool do sangue. Fazendo isso, ele guarda gordura dentro das próprias células: é a "gordura no fígado" (esteatose), o primeiro sinal de dano. Se continuar, pode virar inflamação (hepatite alcoólica), cicatriz (fibrose) e cirrose.',
+  e:[{d:1,t:'1 dia',s:'o fígado termina de limpar o álcool que restava',x:'O fígado termina de limpar o álcool que restava no sangue e pode usar a energia para se recuperar.'},
+     {d:14,t:'2 a 3 semanas',s:'a gordura no fígado começa a sumir',x:'Uma revisão do instituto de álcool dos EUA (NIAAA) descreve que, sem álcool, a gordura no fígado pode desaparecer em 2 a 3 semanas, nos casos que ainda não têm cirrose.'},
+     {d:35,t:'5 semanas',s:'cerca de 15% menos gordura no fígado',x:'Num experimento de 5 semanas sem álcool, a gordura no fígado caiu pelo menos 15%. As enzimas do fígado nos exames também melhoram.'},
+     {d:90,t:'3 meses ou mais',s:'o fígado segue se regenerando',x:'O fígado se regenera muito bem. Mesmo quem já tem fibrose ou cirrose vive mais e melhor sem álcool: parar é o tratamento mais importante.'}],
+  f:['niaaa','ns','fig1m']},
+ {k:'cerebro',n:'Cérebro',c:'#DB2777',
+  faz:'O álcool acalma por um momento, mas depois deixa mais ansiedade, tristeza e esquecimento. Com o tempo, beber muito diminui o volume do cérebro.',
+  e:[{d:1,t:'1 a 3 dias',s:'o cérebro começa a se reajustar',x:'O cérebro está se reajustando. Ansiedade, irritação e tremor leve podem aparecer e costumam passar em poucos dias.'},
+     {d:14,t:'2 semanas',s:'o volume do cérebro começa a se recuperar',x:'Um estudo com ressonância (Ende, 2012) viu o volume do cérebro começar a voltar em poucos dias, com recuperação clara em 2 semanas sem álcool.'},
+     {d:30,t:'1 mês',s:'memória e atenção ficam mais firmes',x:'Com o cérebro se recuperando, a memória, a atenção e o humor costumam ficar mais estáveis.'},
+     {d:90,t:'3 meses ou mais',s:'a recuperação do cérebro continua',x:'A recuperação continua por meses. Estudos mostram que quem se mantém sem álcool recupera mais do que quem volta a beber.'}],
+  f:['ende','ende2']},
+ {k:'coracao',n:'Coração',c:'#E11D48',
+  faz:'O álcool sobe a pressão e pode tirar o coração do ritmo (arritmias, como a fibrilação atrial).',
+  e:[{d:30,t:'1 mês',s:'a pressão baixa cerca de 6%',x:'Num estudo publicado em 2018 (Mehta, BMJ Open), um mês sem álcool baixou a pressão em cerca de 6%.'},
+     {d:180,t:'6 meses',s:'menos crises de arritmia',x:'Num estudo do New England Journal of Medicine (2020), quem parou de beber teve bem menos crises de arritmia em 6 meses do que quem continuou (53% contra 73%).'}],
+  f:['mehta','fa']},
+ {k:'sono',n:'Sono',c:'#7C3AED',
+  faz:'O álcool dá sono rápido, mas corta o sono profundo e o sono dos sonhos. A pessoa acorda mais vezes e levanta cansada.',
+  e:[{d:1,t:'Primeiros dias',s:'o sono se reorganiza',x:'O sono pode ficar agitado e os sonhos mais fortes. É normal: é o cérebro se reorganizando.'},
+     {d:14,t:'2 semanas',s:'o sono começa a melhorar',x:'Estudos mostram melhora clara na qualidade do sono nas primeiras semanas sem álcool.'},
+     {d:84,t:'12 semanas',s:'o sono continua melhorando',x:'A melhora continua mês a mês. Para algumas pessoas leva mais tempo, e cuidar do sono ajuda a não recair.'}],
+  f:['sono']},
+ {k:'sangue',n:'Exames de sangue',c:'#DC2626',
+  faz:'O álcool aumenta a enzima GGT (do fígado) e deixa os glóbulos vermelhos maiores (VCM). Os dois aparecem no exame de sangue.',
+  e:[{d:28,t:'2 a 6 semanas',s:'a enzima GGT volta ao normal',x:'A enzima GGT costuma voltar ao normal entre 2 e 6 semanas sem álcool.'},
+     {d:90,t:'3 meses',s:'o sangue se renova (VCM normal)',x:'Os glóbulos vermelhos vivem cerca de 4 meses. Em uns 3 meses o sangue se renova e o VCM costuma voltar ao normal.'}],
+  f:['bio','fig1m']},
+ {k:'metab',n:'Açúcar e peso',c:'#16A34A',
+  faz:'O álcool tem muitas calorias vazias e atrapalha a insulina, o que favorece ganho de peso e diabetes.',
+  e:[{d:30,t:'1 mês',s:'a insulina funciona cerca de 26% melhor',x:'No estudo de 2018 (Mehta, BMJ Open), um mês sem álcool melhorou a ação da insulina em cerca de 26% e também reduziu o peso.'}],
+  f:['mehta']},
+ {k:'cancer',n:'Proteção contra câncer',c:'#0D9488',
+  faz:'A Organização Mundial da Saúde classifica o álcool como causador de câncer, como os de boca, garganta, esôfago, fígado, mama e intestino.',
+  e:[{d:365,t:'Com os anos',s:'menor risco de câncer de boca e esôfago',x:'A agência de câncer da OMS (IARC, 2023) concluiu que parar ou reduzir o álcool diminui o risco de câncer de boca e de esôfago. Quanto mais tempo sem álcool, maior a proteção.'}],
+  f:['iarc']}
+];
+var orgSel=null;
+function orgSvg(k,d){
+  var G='<defs><linearGradient id="og_'+k+'" x1="0" y1="0" x2="1" y2="1">';
+  if(k==='figado'){
+    var fat=d==null?1:Math.max(0,1-d/42),P=[[22,34],[34,28],[44,36],[30,42],[18,44],[40,30],[26,30]];
+    var c1=fat>.5?'#F59E0B':'#F97316',c2=fat>.5?'#B45309':'#9F1239';
+    return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>'
+     +'<path d="M6 31c0-10 9-17 23-17 9 0 17-2 25-1 6 1 7 7 4 11-4 7-13 13-23 17-8 3-14 10-20 10-6 0-9-9-9-20z" fill="url(#og_figado)"/>'
+     +'<path d="M12 25c4-5 11-7 19-7" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>'
+     +'<ellipse cx="38" cy="45" rx="4" ry="5.5" fill="#22C55E"/><path d="M36 41c0-3 2-4 3-6" stroke="#15803D" stroke-width="2" fill="none" stroke-linecap="round"/>'
+     +P.map(function(p,i){var vis=fat>i/P.length;return vis?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(3.2-i*.15)+'" fill="#FEF08A" stroke="#FDE047" opacity="'+(0.55+fat*.45).toFixed(2)+'"/>':''}).join('')+'</svg>';
+  }
+  if(k==='cerebro')return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#F9A8D4"/><stop offset="1" stop-color="#DB2777"/></linearGradient></defs><path d="M31 10c-5-4-14-1-15 6-7 1-10 9-6 14-4 5-1 13 6 14 1 7 10 10 15 6z" fill="url(#og_cerebro)"/><path d="M33 10c5-4 14-1 15 6 7 1 10 9 6 14 4 5 1 13-6 14-1 7-10 10-15 6z" fill="url(#og_cerebro)"/><path d="M32 12v38M17 22c4 0 6 3 6 6M13 34c5-1 8 2 8 5M47 22c-4 0-6 3-6 6M51 34c-5-1-8 2-8 5M24 46c1-4 4-5 7-5M40 46c-1-4-4-5-7-5" stroke="#9D174D" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="18" rx="5" ry="2.5" fill="#fff" opacity=".45"/><path d="M28 54h8l-1 6h-6z" fill="#F472B6"/></svg>';
+  if(k==='coracao')return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#FB7185"/><stop offset="1" stop-color="#BE123C"/></linearGradient></defs><path d="M32 56S6 41 6 23C6 14 13 8 21 8c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 15 0 18-26 33-26 33z" fill="url(#og_coracao)"/><path d="M12 30h10l4-8 6 16 5-11 3 3h12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="18" cy="17" rx="6" ry="3" transform="rotate(-30 18 17)" fill="#fff" opacity=".45"/></svg>';
+  if(k==='sono')return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="url(#og_sono)"/><path d="M38 16a16 16 0 1 0 10 28A13 13 0 0 1 38 16z" fill="#FDE68A"/><path d="M45 13l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4zM16 18l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/><text x="44" y="34" font-size="9" font-weight="800" fill="#fff" font-family="sans-serif">z</text><text x="49" y="27" font-size="7" font-weight="800" fill="#fff" opacity=".8" font-family="sans-serif">z</text></svg>';
+  if(k==='sangue')return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></linearGradient></defs><path d="M32 6S14 27 14 39a18 18 0 0 0 36 0C50 27 32 6 32 6z" fill="url(#og_sangue)"/><ellipse cx="25" cy="34" rx="4" ry="7" transform="rotate(25 25 34)" fill="#fff" opacity=".4"/><g fill="#FECACA" stroke="#fff" stroke-width="1.5"><ellipse cx="36" cy="44" rx="6" ry="4"/><ellipse cx="26" cy="48" rx="4.5" ry="3"/></g><path d="M44 10h10M49 5v10" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/></svg>';
+  if(k==='metab')return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#15803D"/></linearGradient></defs><path d="M32 18c-4-4-16-5-20 5-4 12 4 31 13 33 3 1 5-1 7-1s4 2 7 1c9-2 17-21 13-33-4-10-16-9-20-5z" fill="url(#og_metab)"/><path d="M32 18c0-5 2-9 5-11" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 12c4-5 11-5 13-3-2 5-8 7-13 3z" fill="#4ADE80"/><ellipse cx="21" cy="28" rx="4" ry="6" transform="rotate(20 21 28)" fill="#fff" opacity=".45"/></svg>';
+  return '<svg class="org" viewBox="0 0 64 64" aria-hidden="true">'+G+'<stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#0F766E"/></linearGradient></defs><path d="M32 5l22 8v16c0 15-10 25-22 30C20 54 10 44 10 29V13z" fill="url(#og_cancer)"/><path d="M32 5l22 8v16c0 15-10 25-22 30z" fill="#000" opacity=".08"/><path d="M32 18c-4 0-6 3-6 6 0 4 6 10 6 10s6-6 6-10c0-3-2-6-6-6zM29 33l-6 13 5-2 2 5 2-9M35 33l6 13-5-2-2 5-2-9" fill="#F9A8D4" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
+function diasCorpo(){var j=jornada();if(j)return {d:j.frac,f:'j'};var q=(typeof sphSeq==='function')?sphSeq():0;if(q>0)return {d:q,f:'sph'};return null}
+function etapasTodas(){var a=[];ORGS.forEach(function(o){o.e.forEach(function(e){a.push({o:o,e:e})})});return a.sort(function(x,y){return x.e.d-y.e.d})}
+function nDias(n){n=Math.ceil(n);return n+(n===1?' dia':' dias')}
+function figStatus(d){
+  if(d<1)return 'O fígado está começando a limpar o álcool que restava.';
+  if(d<14)return 'A gordura no fígado está diminuindo. Faltam '+nDias(14-d)+' para a marca de 2 semanas.';
+  if(d<42)return 'A maior parte da gordura já pode ter ido embora. Siga firme até 6 semanas.';
+  return 'Pelo tempo sem álcool, a gordura no fígado tende a ter regredido. Um exame com o médico pode confirmar.';
+}
+function corpoHtml(){
+  var dc=diasCorpo(),d=dc?dc.d:null,h='';
+  h+='<div class="chero"><small>SEU CORPO AGRADECE</small>';
+  if(d==null)h+='<h2>'+esc(NM())+', veja seu corpo se recuperar</h2><p>Coloque desde quando você está sem fazer arte e acompanhe, dia a dia, o que melhora no seu corpo.</p><div style="height:12px"></div><button class="btn ghost" style="background:#fff;color:#E11D48;border:0" type="button" data-a="go" data-to="sobrio" data-tab="resumo">Colocar minha data</button>';
+  else{var ok=etapasTodas().filter(function(x){return d>=x.e.d}).length,tot=etapasTodas().length,nx=etapasTodas().filter(function(x){return d<x.e.d})[0];
+    h+='<div class="num">'+Math.floor(d)+'</div><p><b>'+(Math.floor(d)===1?'dia':'dias')+' sem fazer arte</b>'+(dc.f==='sph'?' (pelo Só por hoje)':'')+'</p><p style="margin-top:8px">Seu corpo já alcançou <b>'+ok+' de '+tot+'</b> conquistas.'+(nx?' Próxima, em '+nDias(nx.e.d-d)+': '+esc(nx.e.s)+'.':'')+'</p>'}
+  h+='</div>';
+  var dd=d==null?0:d,pct=Math.min(100,Math.round(dd/42*100));
+  h+='<div class="card"><div class="fig">'+orgSvg('figado',d)+'<div style="flex:1"><h2 style="margin:0">Gordura no fígado</h2><p class="note" style="margin:4px 0 0">'+esc(figStatus(dd))+'</p></div></div><div class="fbar" role="img" aria-label="Recuperação do fígado: '+pct+'% das 6 primeiras semanas"><i style="width:'+pct+'%"></i></div><p class="note" style="margin:0">Semana '+Math.min(6,Math.floor(dd/7)+1)+' de 6. As bolinhas amarelas do desenho representam a gordura e vão sumindo com os seus dias.</p><button class="btn ghost small" type="button" data-a="org" data-v="figado" style="margin-top:10px">Entender o fígado</button></div>';
+  h+='<div class="card">'+hh('r','heart','Seu corpo se recuperando')+'<p class="note">Toque em cada parte do corpo para ver o que o álcool faz e o que melhora quando você para.</p><div class="ogrid">';
+  ORGS.forEach(function(o){var ok=o.e.filter(function(e){return d!=null&&d>=e.d}).length,nx=o.e.filter(function(e){return d==null||d<e.d})[0];
+    h+='<button class="otile" type="button" data-a="org" data-v="'+o.k+'" style="--oc:'+o.c+'">'+orgSvg(o.k,d)+'<b>'+esc(o.n)+'</b><span class="odots">'+o.e.map(function(e){return '<i'+(d!=null&&d>=e.d?' class="ok"':'')+'></i>'}).join('')+'</span><span class="note">'+(nx?(d==null?esc(nx.t)+': '+esc(nx.s):'Em '+nDias(nx.d-d)+': '+esc(nx.s)):'Tudo alcançado ✓')+'</span></button>'});
+  h+='</div></div>';
+  h+='<div class="card crisis"><h2>Para parar com segurança</h2><p>Quem bebia muito e todos os dias não deve parar de uma vez sem ajuda médica. Nos primeiros 2 a 3 dias, tremor forte, confusão, ver ou ouvir coisas que não existem, ou convulsão são <b>emergência</b>: ligue <a href="tel:192" style="color:inherit"><b>192 (SAMU)</b></a>.</p></div>';
+  h+='<div class="card fontes"><h2>De onde vêm essas informações</h2><p class="note">Estudos científicos e instituições de saúde. Cada corpo tem seu ritmo: isto é informação geral, não diagnóstico, e não substitui o médico.</p>'+Object.keys(ORG_FONTES).map(function(k){var f=ORG_FONTES[k];return '<a href="'+f[1]+'" target="_blank" rel="noopener">'+esc(f[0])+'</a>'}).join('')+'</div>';
+  return h;
+}
+function orgDetalhe(k){
+  var o=ORGS.filter(function(x){return x.k===k})[0];if(!o)return;var dc=diasCorpo(),d=dc?dc.d:null;
+  var h='<div class="hd"><h2 class="h1" style="margin:0">'+esc(o.n)+'</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div>';
+  h+='<div style="--oc:'+o.c+'"><div class="oshead">'+orgSvg(o.k,d)+'<p style="margin:0">'+esc(o.faz)+'</p></div>';
+  h+='<h2 style="margin:16px 0 10px">Quando você para</h2>';
+  o.e.forEach(function(e){var ok=d!=null&&d>=e.d;h+='<div class="oetapa'+(ok?' ok':'')+'"><span class="dot" aria-hidden="true">✓</span><div><b>'+esc(e.t)+(ok?' · alcançado':'')+'</b><p>'+esc(e.x)+'</p></div></div>'});
+  h+='</div><p class="note">Fontes:</p><p class="fontes">'+o.f.map(function(f){var x=ORG_FONTES[f];return '<a href="'+x[1]+'" target="_blank" rel="noopener">'+esc(x[0])+'</a>'}).join('')+'</p>';
+  h+='<button class="btn" type="button" data-a="closeSheet">Entendi</button>';
+  $('#sheet').setAttribute('aria-label',o.n);$('#sheetBox').innerHTML=h;$('#sheet').hidden=false;var b=$('#sheetBox .x');if(b)b.focus();
+}
+function scCorpoTela(){return '<h1 class="h1" hidden>Seu corpo</h1>'+corpoHtml()}
+function cardCorpo(){
+  var dc=diasCorpo();var d=dc?dc.d:null,t,sub;
+  if(d==null){t='Seu corpo agradece';sub='Veja, com base científica, o que melhora no seu corpo a cada dia sem fazer arte.'}
+  else{var A=etapasTodas(),ul=A.filter(function(x){return d>=x.e.d}).pop(),nx=A.filter(function(x){return d<x.e.d})[0];
+    t=ul?'Seu corpo hoje: '+ul.e.s:'Seu corpo já começou a se recuperar';
+    sub=nx?'Em '+nDias(nx.e.d-d)+': '+nx.e.s+'.':'Você alcançou todas as conquistas.'}
+  return '<button class="card ccard" type="button" data-a="go" data-to="corpo">'+orgSvg('figado',d)+'<span style="flex:1"><small style="font-weight:700;color:#E11D48">SEU CORPO AGRADECE</small><b style="display:block;margin:2px 0">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</b><span class="note">'+esc(sub)+'</span></span></button>';
+}
+function corpoContexto(){var dc=diasCorpo();if(!dc)return '';var d=Math.floor(dc.d);var ok=etapasTodas().filter(function(x){return dc.d>=x.e.d}).map(function(x){return x.o.n+': '+x.e.s});return 'Tela "Seu corpo agradece": ela está há '+d+' dias sem fazer arte. Conquistas do corpo já alcançadas: '+(ok.join('; ')||'nenhuma ainda')+'. Ao falar do corpo, diga que cada pessoa tem seu ritmo e que isso não substitui o médico.'}
+
 var jtab='resumo',formC=null,confDel=null,calSel=null,calM={y:new Date().getFullYear(),m:new Date().getMonth()};
 var CORPO=[
  {d:1,t:'24 horas',x:'O álcool leva cerca de um dia para sair do corpo. O corpo começa a se reorganizar.'},
@@ -865,7 +1023,8 @@ function scCons(){
   });
   return h;
 }
-function scCorpo(j){
+function scCorpo(j){return corpoHtml()}
+function scCorpoAntigo(j){
   var h='<div class="card crisis"><h2>Importante</h2><p>Isto é informação geral e varia de pessoa para pessoa. Quem bebia muito e todos os dias pode passar mal ao parar de uma vez: procure um serviço de saúde antes.</p></div>';
   h+='<div class="card">'+hh('r','heart','Como o corpo pode se recuperar')+'<p class="note">Os passos acendem conforme os seus dias sem álcool.</p><div class="tlw">';
   CORPO.forEach(function(s){var ok=j.frac>=s.d;h+='<div class="ts'+(ok?' ok':'')+'"><span class="dot" aria-hidden="true">'+(ok?'✓':'')+'</span><div><b>'+s.t+'</b><p>'+s.x+'</p></div></div>'});
@@ -887,6 +1046,7 @@ function scInicio(){
   if(sem)h+='<div class="card crisis"><h2>Falta um passo</h2><p>Adicione os números das pessoas de confiança para o botão Preciso de ajuda ligar e abrir o WhatsApp.</p><button class="btn warn" type="button" data-a="go" data-to="contatos">Adicionar números</button></div>';
   h+=conviteHtml(sinais());
   h+=cardJornada();
+  h+=cardCorpo();
   h+=cardSobre();
   h+='<button class="big" type="button" data-a="go" data-to="calma">'+badge('t','leaf').replace('bd ','bd lg ')+'<span class="tx"><b>Estou ansiosa ou com vontade de beber</b><span>Abrir a tela de calma</span></span></button>';
   h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Por voz ou escrevendo</span></button><button class="tile b" type="button" data-a="go" data-to="checkin">'+badge('b','check')+'<b>Check-in de hoje</b><span>Leva 1 minuto</span></button><button class="tile t" type="button" data-a="go" data-to="respirar">'+badge('t','wind')+'<b>Respirar</b><span>2 minutos</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Música calma</b><span>Sandy &amp; Junior e mais</span></button><button class="tile o" type="button" data-a="go" data-to="contatos">'+badge('o','users')+'<b>Quem posso chamar</b><span>Seus contatos</span></button><button class="tile a" type="button" data-a="go" data-to="padroes">'+badge('a','chart')+'<b>Minha semana</b><span>Seus padrões</span></button></div>';
@@ -1053,7 +1213,7 @@ function iniciarRespirar(){
 function scChat(){
   return '<div class="chat"><div class="info"><span>Conversa com IA. Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div><div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round" id="micBtn" type="button" data-a="mic" aria-label="Falar"'+(dict?'':' hidden')+'>'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
 }
-var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje',onda:'Surfar a onda da vontade',plano:'Ver meu plano'};
+var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje',onda:'Surfar a onda da vontade',corpo:'Ver meu corpo se recuperando',plano:'Ver meu plano'};
 function renderMsgs(){
   var el=$('#msgs');if(!el)return;
   var h='';
@@ -1073,7 +1233,7 @@ function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u030
 var MSG_RISCO='Obrigada por me contar. Você importa, e não precisa passar por isso sozinha. Agora, o mais importante é falar com uma pessoa de verdade: ligue para o CVV, no 188, que atende 24 horas e é gratuito. Se há risco agora, ligue 192. E chame alguém de confiança.';
 function falar(t){if(tts&&voiceOn){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){})}catch(e){}}}
 function contextoCheck(){
-  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
   var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
   var e=S.entries[ks[ks.length-1]];
   return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de beber '+e.bere+', sono '+e.sono+'.';
@@ -1103,7 +1263,7 @@ async function enviar(txt){
   var acao=null,mems=[];
   try{
     var r=await smp(paraApi(),{cache:false,modelTier:'quick',
-      tools:[{name:'abrir_tela',description:'Oferece à pessoa um botão para abrir uma tela do app.',inputSchema:{type:'object',properties:{tela:{type:'string',enum:['respirar','musica','contatos','ajuda','checkin','sobre','whatsapp','sph','onda','plano']}},required:['tela']},execute:function(i){acao=i&&i.tela;return 'botão oferecido'}},{name:'lembrar',description:'Guarda, para conversas futuras, um fato duradouro e útil que a pessoa contou sobre si. Uma frase curta em terceira pessoa.',inputSchema:{type:'object',properties:{fato:{type:'string'}},required:['fato']},execute:function(i){var f=i&&i.fato;if(guardarMem(f)){mems.push(String(f).trim().slice(0,200))}return 'guardado'}}],
+      tools:[{name:'abrir_tela',description:'Oferece à pessoa um botão para abrir uma tela do app.',inputSchema:{type:'object',properties:{tela:{type:'string',enum:['respirar','musica','contatos','ajuda','checkin','sobre','whatsapp','sph','onda','plano','corpo']}},required:['tela']},execute:function(i){acao=i&&i.tela;return 'botão oferecido'}},{name:'lembrar',description:'Guarda, para conversas futuras, um fato duradouro e útil que a pessoa contou sobre si. Uma frase curta em terceira pessoa.',inputSchema:{type:'object',properties:{fato:{type:'string'}},required:['fato']},execute:function(i){var f=i&&i.fato;if(guardarMem(f)){mems.push(String(f).trim().slice(0,200))}return 'guardado'}}],
       onText:function(o){a.content=o.text;renderMsgs()}});
     a.content=(r&&r.text)||a.content||'Estou aqui com você.';
     if(acao)a.acao=acao;
@@ -1452,7 +1612,7 @@ function cardSobre(){
 var NAV=[['inicio','Início'],['calma','Calma'],['chat','Conversar'],['checkin','Check-in'],['sobrio','Jornada']];
 var NAVH={inicio:'t',calma:'g',chat:'p',checkin:'b',sobrio:'o'};
 var NAVIC={inicio:'inicio',calma:'calma',chat:'chat',checkin:'check',sobrio:'jornada'};
-var TELAS={onda:scOnda,plano:scPlano,sph:scSph,sobre:scSobre,sobrio:scSobrio,inicio:scInicio,calma:scCalma,musica:scMusica,contatos:scContatos,checkin:scCheckin,resultado:scResultado,padroes:scPadroes,respirar:scRespirar,chat:scChat};
+var TELAS={corpo:scCorpoTela,onda:scOnda,plano:scPlano,sph:scSph,sobre:scSobre,sobrio:scSobrio,inicio:scInicio,calma:scCalma,musica:scMusica,contatos:scContatos,checkin:scCheckin,resultado:scResultado,padroes:scPadroes,respirar:scRespirar,chat:scChat};
 function limparTimers(){timers.forEach(function(f){try{f()}catch(e){}});timers=[]}
 function render(){
   aplicarTema();atualizaAvatar();var m=$('#main');
@@ -1574,6 +1734,7 @@ document.addEventListener('click',function(e){
   else if(a==='delC'){confDel=D.id;comScroll()}
   else if(a==='delNo'){confDel=null;comScroll()}
   else if(a==='delOk'){S.consumos=S.consumos.filter(function(c){return c.id!==D.id});confDel=null;salvar();comScroll()}
+  else if(a==='org'){orgDetalhe(D.v)}
   else if(a==='jtab'){jtab=D.v;formC=null;comScroll()}
   else if(a==='calPrev'){calM.m--;if(calM.m<0){calM.m=11;calM.y--}comScroll()}
   else if(a==='calNext'){calM.m++;if(calM.m>11){calM.m=0;calM.y++}comScroll()}
