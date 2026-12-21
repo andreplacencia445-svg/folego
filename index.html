@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fôlego</title>
-<meta name="claude:search" content="Aplicativo de apoio no celular, com surfar a onda da vontade, plano para momentos difíceis, carta para si e 3 coisas boas do dia, com o compromisso diário Só por hoje, com ficha de dados pessoais, memória da assistente e opção de limpar a conversa, feito para iPhone e Android, com contatos de confiança salvos e WhatsApp com mensagem pronta, personalizado com o nome e uma foto de família da usuária, que aparece em todas as telas e pode ser trocada, e com um questionário Sobre mim que ajuda a assistente a conhecê-la, para quem lida com ansiedade, depressão e vontade de beber. Tem check-in diário, tela de calma com respiração guiada, conversa por voz com assistente de IA, contatos de confiança com ligação e WhatsApp, e um botão Preciso de ajuda em todas as telas. Visual colorido, com fotos de natureza, escolha de tema claro ou escuro, ícones cheios em degradê, cartões de estatística coloridos e paisagens de natureza.">
+<meta name="claude:search" content="Aplicativo de apoio no celular, com surfar a onda da vontade, plano para momentos difíceis, carta para si e 3 coisas boas do dia, com o compromisso diário Só por hoje, com ficha de dados pessoais, memória da assistente e opção de limpar a conversa, feito para iPhone e Android, com contatos de confiança salvos e WhatsApp com mensagem pronta, personalizado com o nome e uma foto de família da usuária, que aparece em todas as telas e pode ser trocada, e com um questionário Sobre mim que ajuda a assistente a conhecê-la, para quem lida com ansiedade, depressão e vontade de fazer arte. Tem check-in diário, tela de calma com respiração guiada, conversa por voz com assistente de IA, contatos de confiança com ligação e WhatsApp, e um botão Preciso de ajuda em todas as telas. Visual colorido, com fotos de natureza, escolha de tema claro ou escuro, ícones cheios em degradê, cartões de estatística coloridos e paisagens de natureza.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D9488">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -614,7 +614,7 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612211522',swReg=null;
+var VERSAO='202612211529',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
 function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
@@ -749,8 +749,8 @@ function sinais(){
   if(diffDias(dkey(),kl)>1)return null;
   var m=[];
   if(e.risco)return {risco:true,motivos:['Você disse que pensou em se machucar ou em não querer mais viver.']};
-  if(e.bere>=4)m.push('A vontade de beber está forte.');
-  else if(e.ans>=4&&e.bere>=3)m.push('A ansiedade está alta e a vontade de beber apareceu.');
+  if(e.bere>=4)m.push('A vontade de fazer arte está forte.');
+  else if(e.ans>=4&&e.bere>=3)m.push('A ansiedade está alta e a vontade de fazer arte apareceu.');
   if(e.ans>=4&&e.sono<=2)m.push('Você dormiu mal e a ansiedade está alta.');
   var ult=ks.slice(-3);
   if(ult.length===3&&diffDias(ult[2],ult[0])<=3&&ult.every(function(k){return S.entries[k].humor<=2}))m.push('O humor ficou baixo por três dias.');
@@ -835,7 +835,7 @@ var ORGS=[
 
 ORGS=ORGS.concat([
  {k:'humor',n:'Humor e ansiedade',c:'#F59E0B',cons:['Tristeza e desânimo','Ansiedade, principalmente no dia seguinte','Irritação e brigas','Mais risco de pensamentos ruins'],
-  faz:'O álcool dá alívio rápido, mas mexe nos químicos do cérebro que controlam o humor. Quando o efeito passa, a ansiedade e a tristeza voltam mais fortes, e a vontade de beber de novo aumenta.',
+  faz:'O álcool dá alívio rápido, mas mexe nos químicos do cérebro que controlam o humor. Quando o efeito passa, a ansiedade e a tristeza voltam mais fortes, e a vontade de fazer arte de novo aumenta.',
   e:[{d:7,t:'1 semana',s:'a ansiedade do dia seguinte some',x:'Sem o efeito "sobe e desce" do álcool, a ansiedade do dia seguinte deixa de existir. Pode haver dias difíceis: é o cérebro se reequilibrando.'},
      {d:28,t:'3 a 4 semanas',s:'o humor tende a melhorar',x:'Pesquisas mostram que boa parte da tristeza causada pelo álcool melhora depois de 3 a 4 semanas sem beber. Se a tristeza continuar depois disso, procure um profissional: pode ser uma depressão que precisa de tratamento.'}],
   f:['humor']},
@@ -845,7 +845,7 @@ ORGS=ORGS.concat([
   f:['estom']},
  {k:'intestino',n:'Intestino',c:'#F97316',cons:['Diarreia e intestino irritado','Intestino "vazando" substâncias para o sangue','Bactérias do intestino desequilibradas','Inflamação no corpo todo'],
   faz:'O álcool enfraquece a parede do intestino e desequilibra as bactérias boas. Substâncias que deviam ficar no intestino passam para o sangue e causam inflamação, que chega até o cérebro.',
-  e:[{d:19,t:'Cerca de 3 semanas',s:'o intestino se fecha e o humor agradece',x:'Num estudo (Leclercq, 2014), cerca de 19 dias sem álcool já melhoraram o intestino "vazando". Nessas pessoas, o intestino ruim estava ligado a mais tristeza, ansiedade e vontade de beber.'}],
+  e:[{d:19,t:'Cerca de 3 semanas',s:'o intestino se fecha e o humor agradece',x:'Num estudo (Leclercq, 2014), cerca de 19 dias sem álcool já melhoraram o intestino "vazando". Nessas pessoas, o intestino ruim estava ligado a mais tristeza, ansiedade e vontade de fazer arte.'}],
   f:['intest']},
  {k:'pancreas',n:'Pâncreas',c:'#CA8A04',cons:['Pancreatite: dor forte na barriga que pode levar à internação','Pancreatite que volta várias vezes','Diabetes','Dificuldade para digerir a comida'],
   faz:'O pâncreas produz a insulina e os sucos da digestão. O álcool é uma das principais causas de pancreatite, uma inflamação que faz o pâncreas atacar a si mesmo.',
@@ -972,18 +972,18 @@ function jornada(){
   var total=t.reduce(function(s,x){return s+x.dias},0),maior=t.reduce(function(s,x){return Math.max(s,x.dias)},0);
   return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),frac:ms/864e5,tent:t,n:t.length,total:total,maior:maior,media:total/t.length,eco:total*(p.gastoDia||0),doses:Math.floor(total*(p.dosesDia||0))};
 }
-function jLive(j){return '<div class="n">'+j.d+(j.d===1?' dia':' dias')+'</div><p style="margin:2px 0 0"><b>'+j.h+' h '+j.m+' min</b> sem beber</p>'}
+function jLive(j){return '<div class="n">'+j.d+(j.d===1?' dia':' dias')+'</div><p style="margin:2px 0 0"><b>'+j.h+' h '+j.m+' min</b> sem fazer arte</p>'}
 function badge(h,i){return '<span class="bd '+h+'" aria-hidden="true">'+ic(i)+'</span>'}
 function hh(c,i,t){return '<div class="ch">'+badge(c,i)+'<h2>'+t+'</h2></div>'}
 function cardJornada(){
   var j=jornada();
-  if(!j)return '<button class="jcard" type="button" data-a="go" data-to="sobrio"><div class="crow">'+badge('g','jornada')+'<div class="t"><b>Minha jornada sem álcool</b><p style="margin:2px 0 0">Conte seus dias e veja quanto economizou.</p></div></div></button>';
+  if(!j)return '<button class="jcard" type="button" data-a="go" data-to="sobrio"><div class="crow">'+badge('g','jornada')+'<div class="t"><b>Minha jornada sem fazer arte</b><p style="margin:2px 0 0">Conte seus dias e veja quanto economizou.</p></div></div></button>';
   return '<button class="jcard hero" type="button" data-a="go" data-to="sobrio"><span style="opacity:.9">Minha jornada</span><div id="jhome">'+jLive(j)+'</div>'+((S.perfil.gastoDia>0)?'<p style="margin:6px 0 0">Você deixou de gastar <b>'+brl(j.eco)+'</b></p>':'')+'</button>';
 }
 function abrirForm(def){go('sobrio');jtab='cons';formC=def||novoFormC();render();$('#main').scrollTop=0}
 function novoFormC(d){var n=new Date();return {id:null,date:d||dkey(),time:pad2(n.getHours())+':'+pad2(n.getMinutes()),o:'',q:'',p:[],n:''}}
 function tabsHtml(){
-  var T=[['resumo','Resumo','g','jornada'],['cal','Calendário','b','calendar'],['tent','Tentativas','p','chart'],['cons','Consumo','o','glass'],['corpo','Corpo','r','heart']];
+  var T=[['resumo','Resumo','g','jornada'],['cal','Calendário','b','calendar'],['tent','Tentativas','p','chart'],['cons','Registros','o','glass'],['corpo','Corpo','r','heart']];
   return '<div class="tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="tab" data-a="jtab" data-v="'+t[0]+'" aria-selected="'+(jtab===t[0])+'">'+badge(t[2],t[3])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>';
 }
 function scSobrio(){
@@ -991,9 +991,9 @@ function scSobrio(){
   if(!j||editPerfil){
     var h='<h1 class="h1">'+(j?'Meu perfil':'Minha jornada')+'</h1><p class="sub">Conte um pouco sobre você. Isso fica no seu aparelho e na sua conta, e deixa o app mais seu.</p>';
     h+='<div class="card">'+hh('t','user','Sobre você')+'<label class="l" for="pn">Como quer ser chamada?</label><input class="f" id="pn" value="'+esc(p.nome||'Rosi')+'" autocomplete="off"></div>';
-    h+='<div class="card"><label class="l" for="pd">Desde quando você está sem beber?</label><input class="f" id="pd" type="date" max="'+dkey()+'" value="'+(p.inicio?dkey(new Date(p.inicio)):dkey())+'"><p class="note" style="margin-top:6px">Se começa hoje, deixe a data de hoje.</p></div>';
-    h+='<div class="card"><label class="l" for="pg">Quanto você gastava por dia com bebida? (R$)</label><input class="f" id="pg" type="text" inputmode="decimal" value="'+(p.gastoDia?String(p.gastoDia).replace('.',','):'')+'" placeholder="Ex.: 30"><label class="l" for="pq" style="margin-top:12px">Quantas doses ou copos por dia, em média?</label><input class="f" id="pq" type="text" inputmode="numeric" value="'+(p.dosesDia||'')+'" placeholder="Ex.: 6"></div>';
-    h+='<div class="card">'+hh('r','heart','Meu porquê')+'<label class="l" for="pp">Meu porquê: por que eu quero ficar sem beber?</label><textarea class="f" id="pp" placeholder="Escreva com as suas palavras. Vamos mostrar isso nos momentos difíceis.">'+esc(p.porque||'')+'</textarea></div>';
+    h+='<div class="card"><label class="l" for="pd">Desde quando você está sem fazer arte?</label><input class="f" id="pd" type="date" max="'+dkey()+'" value="'+(p.inicio?dkey(new Date(p.inicio)):dkey())+'"><p class="note" style="margin-top:6px">Se começa hoje, deixe a data de hoje.</p></div>';
+    h+='<div class="card"><label class="l" for="pg">Quanto você gastava por dia fazendo arte? (R$)</label><input class="f" id="pg" type="text" inputmode="decimal" value="'+(p.gastoDia?String(p.gastoDia).replace('.',','):'')+'" placeholder="Ex.: 30"><label class="l" for="pq" style="margin-top:12px">Quantas doses ou copos por dia, em média?</label><input class="f" id="pq" type="text" inputmode="numeric" value="'+(p.dosesDia||'')+'" placeholder="Ex.: 6"></div>';
+    h+='<div class="card">'+hh('r','heart','Meu porquê')+'<label class="l" for="pp">Meu porquê: por que eu quero ficar sem fazer arte?</label><textarea class="f" id="pp" placeholder="Escreva com as suas palavras. Vamos mostrar isso nos momentos difíceis.">'+esc(p.porque||'')+'</textarea></div>';
     h+='<div class="card crisis"><h2>Antes de parar</h2><p>Se você bebia muito, todos os dias, não pare de uma vez por conta própria: pode ser perigoso. Procure um médico ou serviço de saúde.</p></div>';
     h+='<button class="btn" type="button" data-a="savePerfil">Salvar</button>';
     if(j)h+='<div style="height:10px"></div><button class="btn ghost" type="button" data-a="cancelPerfil">Cancelar</button>';
@@ -1009,7 +1009,7 @@ function scSobrio(){
 function scResumo(j,p){
   var h='';
   if(aposDeslize)h+='<div class="card invite"><h2>Um deslize é um dado, não uma sentença.</h2><p>Você começou de novo, e a sua maior sequência continua guardada. O que ajudou até aqui ainda vale.</p><div class="row"><button class="btn" type="button" data-a="go" data-to="chat">Conversar</button><button class="btn ghost" type="button" data-a="help">Chamar alguém</button></div></div>';
-  h+='<div class="jcard hero" style="cursor:default"><span style="opacity:.9">Sem álcool há</span><div id="jlive">'+jLive(j)+'</div></div>';
+  h+='<div class="jcard hero" style="cursor:default"><span style="opacity:.9">Sem fazer arte há</span><div id="jlive">'+jLive(j)+'</div></div>';
   h+='<div class="stats"><div class="st a">'+badge('a','medal')+'<span>Recorde</span><b>'+fd(j.maior)+'</b></div><div class="st b">'+badge('b','chart')+'<span>Média</span><b>'+fd(j.media)+'</b></div><div class="st g">'+badge('g','calendar')+'<span>Total de dias</span><b>'+Math.floor(j.total)+'</b></div><div class="st p">'+badge('p','jornada')+'<span>Tentativas</span><b>'+j.n+'</b></div>';
   if(p.gastoDia>0)h+='<div class="st t">'+badge('t','coin')+'<span>Economizado</span><b id="jeco">'+brl(j.eco)+'</b></div>';
   if(p.dosesDia>0)h+='<div class="st r">'+badge('r','glass')+'<span>Doses evitadas</span><b id="jdos">'+j.doses+'</b></div>';
@@ -1029,21 +1029,21 @@ function scCal(j){
   for(var i=0;i<first;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){
     var k=y+'-'+pad2(m+1)+'-'+pad2(d),st=cs[k]?'b':(k>=ini&&k<=hoje?'s':'');
-    h+='<button type="button" class="d '+st+(k===hoje?' hoje':'')+(calSel===k?' sel':'')+'" data-a="calDay" data-k="'+k+'" aria-label="'+d+' de '+NMES[m]+(st==='b'?', consumo registrado':st==='s'?', dia sem álcool':'')+'">'+d+'</button>';
+    h+='<button type="button" class="d '+st+(k===hoje?' hoje':'')+(calSel===k?' sel':'')+'" data-a="calDay" data-k="'+k+'" aria-label="'+d+' de '+NMES[m]+(st==='b'?', fez arte':st==='s'?', dia sem fazer arte':'')+'">'+d+'</button>';
   }
-  h+='</div><div class="legend" style="margin-top:10px"><span><i style="background:#16A34A"></i>Sem álcool ✓</span><span><i style="background:#E2662B"></i>Consumo ●</span></div></div>';
+  h+='</div><div class="legend" style="margin-top:10px"><span><i style="background:#16A34A"></i>Sem fazer arte ✓</span><span><i style="background:#E2662B"></i>Fez arte ●</span></div></div>';
   if(calSel){
     var lst=cs[calSel]||[],pt=calSel.split('-');
     h+='<div class="card"><h2>'+Number(pt[2])+' de '+NMES[Number(pt[1])-1]+'</h2>';
-    if(lst.length)h+=lst.map(function(c){return '<p>'+esc(new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+' · '+esc([c.o,c.q].filter(Boolean).join(', ')||'Consumo registrado')+(c.p&&c.p.length?'<br><span class="note">'+esc(c.p.join(', '))+'</span>':'')+'</p>'}).join('');
-    else h+='<p>'+(calSel>=ini&&calSel<=hoje?'Dia sem álcool.':'Nada registrado neste dia.')+'</p>';
-    if(calSel<=hoje)h+='<button class="btn ghost small" type="button" data-a="novoC" data-date="'+calSel+'">Registrar consumo neste dia</button>';
+    if(lst.length)h+=lst.map(function(c){return '<p>'+esc(new Date(c.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+' · '+esc([c.o,c.q].filter(Boolean).join(', ')||'Arte registrada')+(c.p&&c.p.length?'<br><span class="note">'+esc(c.p.join(', '))+'</span>':'')+'</p>'}).join('');
+    else h+='<p>'+(calSel>=ini&&calSel<=hoje?'Dia sem fazer arte.':'Nada registrado neste dia.')+'</p>';
+    if(calSel<=hoje)h+='<button class="btn ghost small" type="button" data-a="novoC" data-date="'+calSel+'">Registrar uma arte neste dia</button>';
     h+='</div>';
   }
   return h;
 }
 function scTent(j){
-  var t=j.tent,max=Math.max(1,j.maior),h='<div class="card">'+hh('p','chart','Suas tentativas')+'<p class="note">Cada barra é um período sem álcool. Compare e veja como você evolui.</p>';
+  var t=j.tent,max=Math.max(1,j.maior),h='<div class="card">'+hh('p','chart','Suas tentativas')+'<p class="note">Cada barra é um período sem fazer arte. Compare e veja como você evolui.</p>';
   t.forEach(function(x){
     var cls=x.atual?'g':(x.dias===j.maior&&t.length>1?'a':'b');
     h+='<div class="tb"><div class="tl"><b>Tentativa '+x.n+(x.atual?' · agora':'')+(x.dias===j.maior&&t.length>1?' · recorde':'')+'</b><span>'+fd(x.dias)+'</span></div><div class="tr"><div class="tf '+cls+'" style="width:'+Math.max(3,x.dias/max*100)+'%"></div></div></div>';
@@ -1056,14 +1056,14 @@ function scCons(){
   var h='';
   if(formC){
     var f=formC;
-    h+='<div class="card"><h2>'+(f.id?'Editar registro':'Registrar consumo')+'</h2><p class="note">Sem julgamento. Registrar ajuda a entender o que aconteceu.</p>';
+    h+='<div class="card"><h2>'+(f.id?'Editar registro':'Registrar uma arte')+'</h2><p class="note">Sem julgamento. Registrar ajuda a entender o que aconteceu.</p>';
     h+='<div class="row"><div><label class="l" for="cd">Dia</label><input class="f" id="cd" type="date" max="'+dkey()+'" value="'+esc(f.date)+'"></div><div><label class="l" for="ch">Hora</label><input class="f" id="ch" type="time" value="'+esc(f.time)+'"></div></div>';
-    h+='<p class="l" style="margin-top:14px">O que bebeu?</p><div class="row" style="gap:8px">'+BEBIDAS.map(function(b){return '<button type="button" class="chip" data-a="cO" data-v="'+b+'" aria-pressed="'+(f.o===b)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
+    h+='<p class="l" style="margin-top:14px">O que foi?</p><div class="row" style="gap:8px">'+BEBIDAS.map(function(b){return '<button type="button" class="chip" data-a="cO" data-v="'+b+'" aria-pressed="'+(f.o===b)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
     h+='<label class="l" for="cq" style="margin-top:14px">Quanto?</label><input class="f" id="cq" value="'+esc(f.q)+'" placeholder="Ex.: 3 latas, 2 taças" autocomplete="off">';
-    h+='<p class="l" style="margin-top:14px">Por que bebeu? (pode marcar mais de um)</p><div class="row" style="gap:8px">'+MOTIVOS.map(function(b){return '<button type="button" class="chip" data-a="cP" data-v="'+b+'" aria-pressed="'+(f.p.indexOf(b)>=0)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
+    h+='<p class="l" style="margin-top:14px">Por que fez arte? (pode marcar mais de um)</p><div class="row" style="gap:8px">'+MOTIVOS.map(function(b){return '<button type="button" class="chip" data-a="cP" data-v="'+b+'" aria-pressed="'+(f.p.indexOf(b)>=0)+'" style="flex:0 0 auto">'+b+'</button>'}).join('')+'</div>';
     h+='<label class="l" for="cn" style="margin-top:14px">Anotação (opcional)</label><textarea class="f" id="cn" placeholder="O que estava acontecendo?">'+esc(f.n)+'</textarea>';
     h+='<div class="row" style="margin-top:14px"><button class="btn" type="button" data-a="saveC">Salvar</button><button class="btn ghost" type="button" data-a="cancelC">Cancelar</button></div></div>';
-  }else h+='<button class="btn" type="button" data-a="novoC" style="margin-bottom:12px">Registrar consumo</button>';
+  }else h+='<button class="btn" type="button" data-a="novoC" style="margin-bottom:12px">Registrar uma arte</button>';
   var L=S.consumos.slice().sort(function(a,b){return b.ts-a.ts});
   if(L.length>=3){
     var mc={},wd=[0,0,0,0,0,0,0],bd={};
@@ -1073,10 +1073,10 @@ function scCons(){
     if(ml.length)h+=ml.slice(0,4).map(function(k){return '<div class="tb"><div class="tl"><b>'+esc(k)+'</b><span>'+mc[k]+(mc[k]===1?' vez':' vezes')+'</span></div><div class="tr"><div class="tf o" style="width:'+(mc[k]/mx*100)+'%"></div></div></div>'}).join('');
     h+='<p style="margin-top:8px">Dia da semana com mais registros: <b>'+dn[wm]+'</b>.</p><p class="note">Com poucos registros, isso pode ser coincidência. Vale conversar com um profissional.</p></div>';
   }
-  if(!L.length)h+='<div class="card"><p>Nenhum consumo registrado. Se acontecer, registre aqui, mesmo em dia passado: o contador usa a data real.</p></div>';
+  if(!L.length)h+='<div class="card"><p>Nenhuma arte registrada. Se acontecer, registre aqui, mesmo em dia passado: o contador usa a data real.</p></div>';
   L.forEach(function(c){
     var dt=new Date(c.ts);
-    h+='<div class="card"><div class="crow">'+badge('o','glass')+'<div class="t"><b>'+esc(dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))+' · '+esc(dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</b><span class="note">'+esc([c.o,c.q].filter(Boolean).join(', ')||'Consumo registrado')+'</span></div></div>';
+    h+='<div class="card"><div class="crow">'+badge('o','glass')+'<div class="t"><b>'+esc(dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}))+' · '+esc(dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</b><span class="note">'+esc([c.o,c.q].filter(Boolean).join(', ')||'Arte registrada')+'</span></div></div>';
     if(c.p&&c.p.length)h+='<div class="mk">'+c.p.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>';
     if(c.n)h+='<p style="margin-top:8px">'+esc(c.n)+'</p>';
     if(confDel===c.id)h+='<div class="row" style="margin-top:10px"><button class="btn warn small" type="button" data-a="delOk" data-id="'+c.id+'">Excluir mesmo</button><button class="btn ghost small" type="button" data-a="delNo">Cancelar</button></div>';
@@ -1110,7 +1110,7 @@ function scInicio(){
   h+=cardJornada();
   h+=cardCorpo();
   h+=cardSobre();
-  h+='<button class="big" type="button" data-a="go" data-to="calma">'+badge('t','leaf').replace('bd ','bd lg ')+'<span class="tx"><b>Estou ansiosa ou com vontade de beber</b><span>Abrir a tela de calma</span></span></button>';
+  h+='<button class="big" type="button" data-a="go" data-to="calma">'+badge('t','leaf').replace('bd ','bd lg ')+'<span class="tx"><b>Estou ansiosa ou com vontade de fazer arte</b><span>Abrir a tela de calma</span></span></button>';
   h+='<div class="grid"><button class="tile p" type="button" data-a="go" data-to="chat">'+badge('p','chat')+'<b>Conversar</b><span>Por voz ou escrevendo</span></button><button class="tile b" type="button" data-a="go" data-to="checkin">'+badge('b','check')+'<b>Check-in de hoje</b><span>Leva 1 minuto</span></button><button class="tile t" type="button" data-a="go" data-to="respirar">'+badge('t','wind')+'<b>Respirar</b><span>2 minutos</span></button><button class="tile r" type="button" data-a="go" data-to="musica">'+badge('r','music')+'<b>Música calma</b><span>Sandy &amp; Junior e mais</span></button><button class="tile o" type="button" data-a="go" data-to="contatos">'+badge('o','users')+'<b>Quem posso chamar</b><span>Seus contatos</span></button><button class="tile a" type="button" data-a="go" data-to="padroes">'+badge('a','chart')+'<b>Minha semana</b><span>Seus padrões</span></button></div>';
   if(!STANDALONE)h+='<button class="card instcard" type="button" data-a="inst">'+badge('b','phone')+'<span><b style="display:block">Usar como aplicativo</b><span class="note">Coloque o Fôlego na tela de início do '+(IOS?'iPhone':ANDROID?'celular':'iPhone ou Android')+'</span></span></button>';
   h+=cardGrat();
@@ -1187,7 +1187,7 @@ function formContato(c,cor,ini){
 var ESC={
  humor:{c:'a',i:'smile',r:0,t:'Como está seu humor hoje?',a:'Muito mal',b:'Muito bem',l:['Muito mal','Mal','Mais ou menos','Bem','Muito bem']},
  ans:{c:'p',i:'wave',r:1,t:'Quanta ansiedade você sente?',a:'Nenhuma',b:'Muita',l:['Nenhuma','Pouca','Média','Alta','Muito alta']},
- bere:{c:'o',i:'glass',r:1,t:'Quanta vontade de beber?',a:'Nenhuma',b:'Muito forte',l:['Nenhuma','Pouca','Média','Forte','Muito forte']},
+ bere:{c:'o',i:'glass',r:1,t:'Quanta vontade de fazer arte?',a:'Nenhuma',b:'Muito forte',l:['Nenhuma','Pouca','Média','Forte','Muito forte']},
  sono:{c:'b',i:'moon',r:0,t:'Como foi o sono da última noite?',a:'Péssimo',b:'Ótimo',l:['Péssimo','Ruim','Regular','Bom','Ótimo']}
 };
 function novoDraft(){var e=S.entries[dkey()];return e?JSON.parse(JSON.stringify(e)):{humor:null,ans:null,bere:null,sono:null,bebi:null,risco:null,nota:''}}
@@ -1200,7 +1200,7 @@ function scCheckin(){
     for(var v=1;v<=5;v++)h+='<button type="button" class="s'+(d.r?6-v:v)+'" data-a="scale" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(draft[k]===v)+'">'+v+'</button>';
     h+='</div><div class="ends"><span>'+d.a+'</span><span>'+d.b+'</span></div><div class="pick">'+(draft[k]?d.l[draft[k]-1]:'')+'</div></div>';
   });
-  h+='<div class="card">'+hh('g','glass','Você bebeu hoje?')+'<div class="seg" role="group" aria-label="Você bebeu hoje?"><button type="button" data-a="bebi" data-v="nao" aria-pressed="'+(draft.bebi===false)+'">Não</button><button type="button" data-a="bebi" data-v="sim" aria-pressed="'+(draft.bebi===true)+'">Sim</button><button type="button" data-a="bebi" data-v="x" aria-pressed="'+(draft.bebi==='x')+'">Prefiro não dizer</button></div></div>';
+  h+='<div class="card">'+hh('g','glass','Você fez arte hoje?')+'<div class="seg" role="group" aria-label="Você fez arte hoje?"><button type="button" data-a="bebi" data-v="nao" aria-pressed="'+(draft.bebi===false)+'">Não</button><button type="button" data-a="bebi" data-v="sim" aria-pressed="'+(draft.bebi===true)+'">Sim</button><button type="button" data-a="bebi" data-v="x" aria-pressed="'+(draft.bebi==='x')+'">Prefiro não dizer</button></div></div>';
   h+='<div class="card">'+hh('r','heart','Hoje passou pela sua cabeça se machucar ou não querer mais viver?')+'<div class="seg" role="group" aria-label="Pensamentos de se machucar"><button type="button" data-a="risco" data-v="nao" aria-pressed="'+(draft.risco===false)+'">Não</button><button type="button" data-a="risco" data-v="sim" aria-pressed="'+(draft.risco===true)+'">Sim</button></div></div>';
   h+='<div class="card">'+hh('t','note','Anotação')+'<label class="l" for="nota">Quer anotar algo? (opcional)</label><textarea class="f" id="nota" placeholder="O que aconteceu hoje, o que ajudou...">'+esc(draft.nota)+'</textarea></div>';
   var ok=draft.humor&&draft.ans&&draft.bere&&draft.sono;
@@ -1210,7 +1210,7 @@ function scCheckin(){
 function scResultado(){
   var sg=lastResult,h='<h1 class="h1">Check-in salvo</h1>';
   if(sg)h+=conviteHtml(sg);else h+='<div class="card"><p>Obrigada por registrar, '+esc(NM())+'. Cada dia anotado ajuda você a enxergar o que pesa e o que ajuda.</p></div>';
-  if(draft&&draft.bebi===true&&jornada())h+='<div class="card"><h2>Quer registrar na sua jornada?</h2><p>Sem julgamento. O contador usa a data real e a sua maior sequência fica guardada.</p><button class="btn ghost" type="button" data-a="novoC">Registrar consumo</button></div>';
+  if(draft&&draft.bebi===true&&jornada())h+='<div class="card"><h2>Quer registrar na sua jornada?</h2><p>Sem julgamento. O contador usa a data real e a sua maior sequência fica guardada.</p><button class="btn ghost" type="button" data-a="novoC">Registrar uma arte</button></div>';
   h+='<div class="row"><button class="btn" type="button" data-a="go" data-to="padroes">Ver minha semana</button><button class="btn ghost" type="button" data-a="go" data-to="inicio">Voltar ao início</button></div>';
   return h;
 }
@@ -1222,24 +1222,24 @@ function scPadroes(){
   if(!ks.length){return h+'<div class="card"><h2>Ainda não há dados</h2><p>Faça o primeiro check-in e, em alguns dias, os padrões aparecem aqui.</p><button class="btn" type="button" data-a="go" data-to="checkin">Fazer check-in</button></div>'}
   var dias=[],L=['D','S','T','Q','Q','S','S'];
   for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);dias.push({k:dkey(d),l:L[d.getDay()]})}
-  h+='<div class="card"><div class="legend"><span><i style="background:var(--c-sono)"></i>Sono (1 a 5)</span><span><i style="background:var(--c-vont)"></i>Vontade de beber (1 a 5)</span></div><div class="chart" role="img" aria-label="Sono e vontade de beber nos últimos 7 dias">';
+  h+='<div class="card"><div class="legend"><span><i style="background:var(--c-sono)"></i>Sono (1 a 5)</span><span><i style="background:var(--c-vont)"></i>Vontade de fazer arte (1 a 5)</span></div><div class="chart" role="img" aria-label="Sono e vontade de fazer arte nos últimos 7 dias">';
   dias.forEach(function(d){
     var e=S.entries[d.k];
     h+='<div class="col"><div class="bars">'+(e?'<div class="bar s" style="height:'+(e.sono/5*100)+'%"></div><div class="bar v" style="height:'+(e.bere/5*100)+'%"></div>':'<div class="bar none" style="height:3px"></div>')+'</div><div class="vals">'+(e?e.sono+' · '+e.bere:'–')+'</div><div class="dl">'+d.l+'</div></div>';
   });
-  h+='</div><p class="note">Cada dia mostra sono · vontade de beber. Traço cinza: sem check-in.</p></div>';
+  h+='</div><p class="note">Cada dia mostra sono · vontade de fazer arte. Traço cinza: sem check-in.</p></div>';
   var arr=ks.map(function(k){return S.entries[k]});
   if(arr.length>=4){
     var mal=arr.filter(function(e){return e.sono<=2}),bem=arr.filter(function(e){return e.sono>=3});
     var altaAns=arr.filter(function(e){return e.ans>=4}),baixaAns=arr.filter(function(e){return e.ans<=3});
     var ins=[];
-    if(mal.length&&bem.length)ins.push('Nos dias em que você dormiu mal (1 ou 2), a vontade de beber ficou em média '+fmt(media(mal.map(function(e){return e.bere})))+'. Nos outros dias, '+fmt(media(bem.map(function(e){return e.bere})))+'.');
-    if(altaAns.length&&baixaAns.length)ins.push('Quando a ansiedade esteve alta (4 ou 5), a vontade de beber ficou em média '+fmt(media(altaAns.map(function(e){return e.bere})))+', contra '+fmt(media(baixaAns.map(function(e){return e.bere})))+' nos demais dias.');
+    if(mal.length&&bem.length)ins.push('Nos dias em que você dormiu mal (1 ou 2), a vontade de fazer arte ficou em média '+fmt(media(mal.map(function(e){return e.bere})))+'. Nos outros dias, '+fmt(media(bem.map(function(e){return e.bere})))+'.');
+    if(altaAns.length&&baixaAns.length)ins.push('Quando a ansiedade esteve alta (4 ou 5), a vontade de fazer arte ficou em média '+fmt(media(altaAns.map(function(e){return e.bere})))+', contra '+fmt(media(baixaAns.map(function(e){return e.bere})))+' nos demais dias.');
     if(ins.length)h+='<div class="card invite">'+hh('b','chart','O que os seus dados mostram')+''+ins.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'<p class="note">Com poucos dias, isso pode ser coincidência. É um bom assunto para levar a um profissional.</p></div>';
-  }else h+='<div class="card"><p>Com 4 check-ins ou mais, o app começa a mostrar padrões, como a relação entre sono, ansiedade e vontade de beber.</p></div>';
+  }else h+='<div class="card"><p>Com 4 check-ins ou mais, o app começa a mostrar padrões, como a relação entre sono, ansiedade e vontade de fazer arte.</p></div>';
   var seq=0,rev=ks.slice().reverse();
   for(var j=0;j<rev.length;j++){var e2=S.entries[rev[j]];if(e2.bebi===false&&(j===0||diffDias(rev[j-1],rev[j])===1))seq++;else break}
-  if(seq>=1)h+='<div class="card">'+hh('g','medal','Dias seguidos sem beber')+'<p class="big-num">'+seq+'</p><p class="note">Contando só os dias em que você marcou que não bebeu.</p></div>';
+  if(seq>=1)h+='<div class="card">'+hh('g','medal','Dias seguidos sem fazer arte')+'<p class="big-num">'+seq+'</p><p class="note">Contando só os dias em que você marcou que não fez arte.</p></div>';
   h+='<button class="btn ghost" type="button" data-a="go" data-to="respirar">Respirar por 2 minutos</button>';
   return h;
 }
@@ -1295,13 +1295,13 @@ function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u030
 var MSG_RISCO='Obrigada por me contar. Você importa, e não precisa passar por isso sozinha. Agora, o mais importante é falar com uma pessoa de verdade: ligue para o CVV, no 188, que atende 24 horas e é gratuito. Se há risco agora, ligue 192. E chame alguém de confiança.';
 function falar(t){if(tts&&voiceOn){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){})}catch(e){}}}
 function contextoCheck(){
-  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem beber. ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem fazer arte (sem beber). ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
   var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
   var e=S.entries[ks[ks.length-1]];
-  return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de beber '+e.bere+', sono '+e.sono+'.';
+  return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de fazer arte '+e.bere+', sono '+e.sono+'.';
 }
 function instrucoes(){
-  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), onda (surfar a vontade de beber por 10 minutos guiados), plano (o plano dela para momentos difíceis e a carta que ela escreveu para si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
+  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), onda (surfar a vontade de fazer arte por 10 minutos guiados), plano (o plano dela para momentos difíceis e a carta que ela escreveu para si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
 }
 function paraApi(){
   var out=[];
@@ -1459,7 +1459,7 @@ function guardarMem(t){
 /* ---------- só por hoje (lema do AA: evitar o primeiro gole nas próximas 24 horas) ---------- */
 var SPH_DICAS=['Só por hoje, não vou fazer arte.','Só por hoje, não preciso pensar em “nunca mais”. Só em hoje.','Só por hoje, vou comer direito, beber água e descansar.','Só por hoje, vou falar com alguém de confiança.','Só por hoje, vou fazer uma coisa que me faz bem.','Só por hoje, vou ser gentil comigo, mesmo se o dia for difícil.','Só por hoje, vou lembrar por que eu quero mudar.'];
 var sphConfNao=false;
-function sphContexto(){var t=sphHoje(),s='Ela usa o lema Só por hoje do AA (não beber nas próximas 24 horas; se for muito, só a próxima hora). Ela prefere chamar isso de "não fazer arte": no assunto Só por hoje e vontade, use a expressão fazer arte em vez de beber, com leveza e sem julgamento. Quando ela falar de vontade de beber, use essa ideia com carinho e ofereça abrir a tela sph. ';s+=t?(t.r==='ok'?'Hoje ela já cumpriu o dia. ':t.r==='nao'?'Hoje ela fez arte (bebeu); acolha sem julgamento e lembre que amanhã é um novo só por hoje. ':'Hoje ela assumiu o compromisso do Só por hoje. '):'Hoje ela ainda não assumiu o compromisso do Só por hoje. ';return s+'Dias cumpridos: '+sphTotal()+', sequência: '+sphSeq()+'. '}
+function sphContexto(){var t=sphHoje(),s='Ela usa o lema Só por hoje do AA (não beber nas próximas 24 horas; se for muito, só a próxima hora). Ela prefere chamar isso de "não fazer arte": no assunto Só por hoje e vontade, use sempre (em qualquer assunto, não só no Só por hoje) a expressão fazer arte em vez de beber ou bebida, com leveza e sem julgamento. Quando ela falar de vontade de fazer arte, use essa ideia com carinho e ofereça abrir a tela sph. ';s+=t?(t.r==='ok'?'Hoje ela já cumpriu o dia. ':t.r==='nao'?'Hoje ela fez arte (bebeu); acolha sem julgamento e lembre que amanhã é um novo só por hoje. ':'Hoje ela assumiu o compromisso do Só por hoje. '):'Hoje ela ainda não assumiu o compromisso do Só por hoje. ';return s+'Dias cumpridos: '+sphTotal()+', sequência: '+sphSeq()+'. '}
 function sphHoje(){S.sph=S.sph||{dias:{},hora:0};S.sph.dias=S.sph.dias||{};return S.sph.dias[dkey()]||null}
 function sphDica(){var d=new Date(),i=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return SPH_DICAS[i%SPH_DICAS.length]}
 function sphFalta(){var a=new Date(),m=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);var ms=m-a;return {h:Math.floor(ms/36e5),m:Math.floor(ms%36e5/6e4),frac:1-ms/864e5}}
@@ -1568,7 +1568,7 @@ function tickOnda(){
   if(t)t.textContent=fmtMS(r);var tx=ondaGuia(Date.now()-S.ondaAt.ini);if(g&&g.textContent!==tx)g.textContent=tx;
 }
 /* ---------- plano para momentos difíceis e carta para mim ---------- */
-var PLANO=[['sinais','Meus sinais de alerta','Ex.: fico irritada, quero ficar sozinha, penso em passar no bar'],['ajuda','O que me acalma','Ex.: banho, orar, ouvir música, sair para caminhar'],['lugares','Pessoas e lugares que me distraem','Ex.: casa da minha irmã, igreja, praça com a Luiza'],['casa','Como deixar minha casa mais segura','Ex.: não ter bebida em casa, não passar na rua do bar'],['carta','Uma carta para mim, para os dias difíceis','Escreva num dia bom. Ex.: Rosi, lembra como você se sentiu bem depois de uma semana sem beber...']];
+var PLANO=[['sinais','Meus sinais de alerta','Ex.: fico irritada, quero ficar sozinha, penso em passar no bar'],['ajuda','O que me acalma','Ex.: banho, orar, ouvir música, sair para caminhar'],['lugares','Pessoas e lugares que me distraem','Ex.: casa da minha irmã, igreja, praça com a Luiza'],['casa','Como deixar minha casa mais segura','Ex.: não ter bebida em casa, não passar na rua do bar'],['carta','Uma carta para mim, para os dias difíceis','Escreva num dia bom. Ex.: Rosi, lembra como você se sentiu bem depois de uma semana sem fazer arte...']];
 function planoTem(){var P=S.plano||{};return PLANO.some(function(x){return P[x[0]]&&P[x[0]].trim()})}
 function cartaHtml(){var c=(S.plano||{}).carta;return c&&c.trim()?'<div class="card carta"><small>Uma carta sua para você</small><p class="txt">'+esc(c.trim())+'</p></div>':''}
 function scPlano(){
@@ -1590,14 +1590,14 @@ function cardGrat(){
   var g=gratHoje();
   if(g)return '<div class="card">'+hh('a','sun','3 coisas boas de hoje')+g.map(function(x){return '<p style="margin:0 0 4px">• '+esc(x)+'</p>'}).join('')+'<button class="btn ghost small" type="button" data-a="gratEd" style="margin-top:8px">Mudar</button></div>';
   if(new Date().getHours()<16&&!gratEd)return '';
-  return '<div class="card grat">'+hh('a','sun','3 coisas boas de hoje')+'<p class="qhelp">Antes de dormir, lembre de três coisas boas, mesmo pequenas.</p><input class="f" id="g1" maxlength="120" autocomplete="off" placeholder="Ex.: o abraço da '+esc(filha())+'"><input class="f" id="g2" maxlength="120" autocomplete="off" placeholder="Ex.: um café gostoso"><input class="f" id="g3" maxlength="120" autocomplete="off" placeholder="Ex.: não bebi hoje"><button class="btn" type="button" data-a="gratSave">Guardar</button></div>';
+  return '<div class="card grat">'+hh('a','sun','3 coisas boas de hoje')+'<p class="qhelp">Antes de dormir, lembre de três coisas boas, mesmo pequenas.</p><input class="f" id="g1" maxlength="120" autocomplete="off" placeholder="Ex.: o abraço da '+esc(filha())+'"><input class="f" id="g2" maxlength="120" autocomplete="off" placeholder="Ex.: um café gostoso"><input class="f" id="g3" maxlength="120" autocomplete="off" placeholder="Ex.: não fiz arte hoje"><button class="btn" type="button" data-a="gratSave">Guardar</button></div>';
 }
 var gratEd=false;
 function novosContexto(){
   var s='',P=S.plano||{};
   if(planoTem())s+='Plano dela para momentos difíceis: '+PLANO.filter(function(x){return x[0]!=='carta'&&P[x[0]]}).map(function(x){return x[1]+': '+P[x[0]]}).join('; ')+'. Se ela estiver em um momento difícil, lembre com carinho do que está no plano dela e ofereça abrir a tela plano. ';
   if(P.carta)s+='Ela escreveu uma carta para si mesma para dias difíceis; num momento difícil, sugira que ela leia (tela plano). ';
-  var st=ondaStats();if(st)s+='Ela já surfou '+st.n+' ondas de vontade e em '+st.q+' a vontade diminuiu. Quando a vontade aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';else s+='Quando a vontade de beber aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';
+  var st=ondaStats();if(st)s+='Ela já surfou '+st.n+' ondas de vontade e em '+st.q+' a vontade diminuiu. Quando a vontade aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';else s+='Quando a vontade de fazer arte aparecer, ofereça a tela onda (surfar a vontade por 10 minutos). ';
   var g=gratHoje();if(g)s+='Hoje ela anotou 3 coisas boas: '+g.join('; ')+'. ';
   return s;
 }
@@ -1609,11 +1609,11 @@ var QS=[
  {id:'tom',c:'p',i:'chat',q:'Como você prefere que eu converse com você?',h:'Escolha uma ou mais.',o:['Bem carinhosa','Direta e objetiva','Com leveza e humor','Calma e devagar','Com palavras de fé'],ph:'Algo mais sobre o jeito de falar?'},
  {id:'gostos',c:'a',i:'medal',q:'O que você gosta de fazer?',h:'Coisas que te dão prazer ou te distraem.',o:['Ouvir música','Caminhar','Cozinhar','Ler','Plantas e jardim','Filmes e novelas','Artesanato','Dançar','Cuidar de animais','Orar ou ir à igreja'],ph:'Conte outras coisas que você gosta'},
  {id:'acalma',c:'c',i:'leaf',q:'O que costuma te acalmar quando a cabeça pesa?',h:'Vou lembrar disso nos momentos difíceis.',o:['Respirar fundo','Música','Tomar banho','Conversar com alguém','Orar','Sair de casa','Escrever','Café ou chá','Dormir um pouco'],ph:'Outra coisa que te ajuda'},
- {id:'gatilhos',c:'o',i:'wave',q:'Quando a vontade de beber costuma aparecer?',h:'Sem julgamento. Saber isso ajuda a se preparar.',o:['Quando estou sozinha','No fim da tarde ou à noite','Nos fins de semana','Depois de brigas','Em festas','Quando estou cansada','Quando estou triste','Quando estou ansiosa'],ph:'Algum outro momento ou situação?'},
+ {id:'gatilhos',c:'o',i:'wave',q:'Quando a vontade de fazer arte costuma aparecer?',h:'Sem julgamento. Saber isso ajuda a se preparar.',o:['Quando estou sozinha','No fim da tarde ou à noite','Nos fins de semana','Depois de brigas','Em festas','Quando estou cansada','Quando estou triste','Quando estou ansiosa'],ph:'Algum outro momento ou situação?'},
  {id:'pessoas',c:'r',i:'users',q:'Quem é importante na sua vida?',h:'Pessoas, grupos ou bichinhos que te fazem bem.',o:['Filhos','Netos','Família','Amigas','Companheiro(a)','Animal de estimação','Igreja ou comunidade','Grupo de apoio'],ph:'Se quiser, escreva nomes. Ex.: minha filha Ana'},
  {id:'sentir',c:'b',i:'heart',q:'Como você tem se sentido nos últimos tempos?',h:'Pode ser mais de um sentimento ao mesmo tempo.',o:['Cansada','Sozinha','Ansiosa','Triste','Esperançosa','Mais forte','Confusa','Em paz'],ph:'Quer contar um pouco mais?'},
  {id:'sonhos',c:'g',i:'jornada',q:'O que você deseja para a sua vida?',h:'Seus motivos para seguir em frente.',o:['Ter saúde','Ter paz','Família unida','Trabalhar','Viajar','Voltar a estudar','Me sentir bem comigo'],ph:'Conte um sonho ou um plano'},
- {id:'orgulho',c:'a',i:'medal',q:'Algo de que você se orgulha?',h:'Uma conquista grande ou pequena.',o:[],ph:'Ex.: criei meus filhos, fiquei uma semana sem beber'},
+ {id:'orgulho',c:'a',i:'medal',q:'Algo de que você se orgulha?',h:'Uma conquista grande ou pequena.',o:[],ph:'Ex.: criei meus filhos, fiquei uma semana sem fazer arte'},
  {id:'evitar',c:'b',i:'shield',q:'Tem algum assunto que prefere que eu evite ou trate com cuidado?',h:'Vou respeitar.',o:[],ph:'Ex.: não gosto de falar do meu ex'}
 ];
 var sbStep=null,sbConfDel=false;
