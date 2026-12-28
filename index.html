@@ -539,6 +539,10 @@ input,textarea,select{font-size:16px!important}
 .galcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -2px 6px}.galcat{flex:none;border:1.5px solid rgba(13,148,136,.3);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:600 14px inherit;cursor:pointer}.galcat.on{background:#0D9488;border-color:#0D9488;color:#fff}
 .galgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.galit{padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;aspect-ratio:1;cursor:pointer;background:#e2e8f0}.galit img{width:100%;height:100%;object-fit:cover;display:block}.galit.on{border-color:#0D9488;box-shadow:0 0 0 2px #fff inset}
 .chat .info .ib{flex:1 1 100%!important;min-width:0;flex-wrap:wrap!important}
+
+.vzlist{display:grid;gap:8px}.vzit{display:flex;gap:8px;align-items:center;border:2px solid rgba(13,148,136,.2);border-radius:14px;padding:6px 8px}.vzit.on{border-color:#0D9488;background:rgba(13,148,136,.08)}.vzpick{flex:1;text-align:left;background:none;border:0;font:700 16px inherit;color:inherit;padding:8px;cursor:pointer}
+#vzSel{width:100%;appearance:auto;-webkit-appearance:menulist;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:16px}
+.vzpasso{margin:6px 0 0;padding-left:20px}.vzpasso li{margin:4px 0}
 </style>
 <div id="app">
   <header class="top">
@@ -557,7 +561,7 @@ input,textarea,select{font-size:16px!important}
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var KEY='folego-v1';
-var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',plano:{},grat:{},ondas:[],ondaAt:null,sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},agente:'',gen:'f',nome:'',cfgOk:false,cmp:null,perfil:null,deslizes:[],consumos:[],updated:0};
+var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',plano:{},grat:{},ondas:[],ondaAt:null,sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},agente:'',gen:'f',nome:'',cfgOk:false,cmp:null,voz:{gen:'f',nome:'',rate:1,claude:'airy'},perfil:null,deslizes:[],consumos:[],updated:0};
 var editPerfil=false,confirmSlip=false,aposDeslize=false,scene='floresta',draft=null,chat=[],busy=false,timers=[],wait=null,lastResult=null,tts=null,dict=null,pendingVoice='',voiceOn=true,dbDoc=null;try{if(localStorage.getItem('folego-voz')==='0')voiceOn=false}catch(e){}
 var COLORS=['linear-gradient(135deg,#2DD4BF,#0D9488)','linear-gradient(135deg,#FB7185,#E11D48)','linear-gradient(135deg,#A78BFA,#7C3AED)','linear-gradient(135deg,#FDBA74,#EA580C)','linear-gradient(135deg,#60A5FA,#2563EB)'];
 var CLAUDE_URL='https://claude.ai/artifact/1xG6qoN1nF5t3CNqYrBRh3';
@@ -571,8 +575,8 @@ function dparse(k){return new Date(k+'T00:00:00')}
 function diffDias(a,b){return Math.round((dparse(a)-dparse(b))/864e5)}
 
 /* ---------- salvar / carregar ---------- */
-function payload(){return {plano:S.plano,grat:S.grat,ondas:S.ondas,ondaAt:S.ondaAt,sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,agente:S.agente,gen:S.gen,nome:S.nome,cfgOk:S.cfgOk,cmp:S.cmp,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
-function aplicar(p){if(!p)return;if(p.plano&&typeof p.plano==='object')S.plano=p.plano;if(p.grat&&typeof p.grat==='object')S.grat=p.grat;if(Array.isArray(p.ondas))S.ondas=p.ondas;if('ondaAt' in p)S.ondaAt=p.ondaAt;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(typeof p.agente==='string')S.agente=p.agente;if(p.gen==='m'||p.gen==='f')S.gen=p.gen;if(typeof p.nome==='string')S.nome=p.nome;if(typeof p.cfgOk==='boolean')S.cfgOk=p.cfgOk;if(p.cmp&&typeof p.cmp==='object')S.cmp=p.cmp;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
+function payload(){return {plano:S.plano,grat:S.grat,ondas:S.ondas,ondaAt:S.ondaAt,sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,agente:S.agente,gen:S.gen,nome:S.nome,cfgOk:S.cfgOk,cmp:S.cmp,voz:S.voz,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
+function aplicar(p){if(!p)return;if(p.plano&&typeof p.plano==='object')S.plano=p.plano;if(p.grat&&typeof p.grat==='object')S.grat=p.grat;if(Array.isArray(p.ondas))S.ondas=p.ondas;if('ondaAt' in p)S.ondaAt=p.ondaAt;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(typeof p.agente==='string')S.agente=p.agente;if(p.gen==='m'||p.gen==='f')S.gen=p.gen;if(typeof p.nome==='string')S.nome=p.nome;if(typeof p.cfgOk==='boolean')S.cfgOk=p.cfgOk;if(p.cmp&&typeof p.cmp==='object')S.cmp=p.cmp;if(p.voz&&typeof p.voz==='object')S.voz=p.voz;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
 function salvar(){
   S.updated=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(payload()))}catch(e){}
@@ -634,7 +638,7 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612280016',swReg=null;
+var VERSAO='202612280031',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
 function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
@@ -1136,7 +1140,7 @@ function cfgHtml(){
   +'<label class="l" for="cfT" style="margin-top:14px">Quem é o seu tesouro? (a pessoa que te dá força)</label><input class="f" id="cfT" maxlength="40" autocomplete="off" value="'+esc(filha())+'">'
   +'<label class="l" for="cfR" style="margin-top:12px">Essa pessoa é sua… <span class="note">(opcional)</span></label><input class="f" id="cfR" maxlength="30" autocomplete="off" placeholder="Ex.: filha, filho, esposa, mãe" value="'+esc(rel)+'">'
   +'<label class="l" for="cfA" style="margin-top:12px">Nome da sua assistente <span class="note">(opcional)</span></label><input class="f" id="cfA" maxlength="24" autocomplete="off" placeholder="Fôlego" value="'+esc(S.agente||'')+'">'
-  +'<p class="note" id="cfErr" role="alert" style="margin:8px 0 0"></p><button class="btn" type="button" data-a="cfgSave" style="margin-top:12px">Salvar</button>';
+  +'<button class="btn ghost" type="button" data-a="vozCfg" style="margin-top:12px">🔊 Escolher a voz da assistente</button>'+'<p class="note" id="cfErr" role="alert" style="margin:8px 0 0"></p><button class="btn" type="button" data-a="cfgSave" style="margin-top:12px">Salvar</button>';
 }
 function abrirCfg(){$('#sheet').setAttribute('aria-label','Do meu jeito');$('#sheetBox').innerHTML=cfgHtml();$('#sheet').hidden=false;var f=$('#cfN');if(f)f.focus()}
 function cfgSave(){
@@ -1326,7 +1330,7 @@ function iniciarRespirar(){
   ciclo();
 }
 function scChat(){
-  return '<div class="chat"><div class="info"><span>Conversa com '+esc(nomeAg())+' (IA). Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="agNome">Nome da assistente</button><button class="vt" type="button" data-a="cfg">Do meu jeito</button><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div>'+'<p class="note pttnote">'+(temMic()?'🎤 Segure o microfone enquanto fala e solte para enviar. A resposta vem escrita e em voz.':'Para falar: toque no campo de texto e use o microfone do teclado do celular. A resposta vem escrita e em voz.')+'</p>'+'<div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round mic" id="micBtn" type="button" aria-label="Segure para falar">'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
+  return '<div class="chat"><div class="info"><span>Conversa com '+esc(nomeAg())+' (IA). Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="agNome">Nome da assistente</button><button class="vt" type="button" data-a="cfg">Do meu jeito</button><button class="vt" type="button" data-a="vozCfg" id="vozBtn">🔊 Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div>'+'<p class="note pttnote">'+(temMic()?'🎤 Segure o microfone enquanto fala e solte para enviar. A resposta vem escrita e em voz.':'Para falar: toque no campo de texto e use o microfone do teclado do celular. A resposta vem escrita e em voz.')+'</p>'+'<div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round mic" id="micBtn" type="button" aria-label="Segure para falar">'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
 }
 var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje',onda:'Surfar a onda da vontade',corpo:'Ver meu corpo se recuperando',plano:'Ver meu plano'};
 function renderMsgs(){
@@ -1334,7 +1338,7 @@ function renderMsgs(){
   var h='';
   chat.forEach(function(m,i){
     if(m.dig){h+='<div class="m a dig" aria-label="Escrevendo"><span></span><span></span><span></span></div>';return}
-    h+='<div class="m '+(m.role==='user'?'u':'a')+(m.err?' err':'')+'">'+esc(m.content||'…');
+    h+='<div class="m '+(m.role==='user'?'u':'a')+(m.err?' err':'')+'">'+esc((m.role==='user'?m.content:agM(m.content))||'…');
     if(m.acao&&ACOES[m.acao])h+='<div class="chips"><button class="btn small ghost" type="button" data-a="chip" data-t="'+m.acao+'">'+ACOES[m.acao]+'</button></div>';
     if(m.acao==='claude')h+='<div class="chips"><a class="btn small" href="'+CLAUDE_URL+'" target="_blank" rel="noopener">'+ic('chat')+'Abrir a conversa com IA</a></div>';
     if(m.mem&&m.mem.length)h+='<div class="memnote">Guardei para lembrar: '+m.mem.map(esc).join('; ')+' <button type="button" data-a="memVer">Ver ou apagar</button></div>';
@@ -1353,23 +1357,68 @@ function abrirAg(){$('#sheet').setAttribute('aria-label','Nome da assistente');$
 /* ===== Voz ===== */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null,rec=null,ptt={ativo:false,feito:true},vozLib=false,vozPt=null,ANDR=/Android/i.test(navigator.userAgent||'');
 function temMic(){return !!(dict||SR)}
-function escolheVoz(){try{var vs=speechSynthesis.getVoices()||[],pt=vs.filter(function(v){return /^pt[-_]BR/i.test(v.lang)});if(!pt.length)pt=vs.filter(function(v){return /^pt/i.test(v.lang)});vozPt=pt.filter(function(v){return /luciana|francisca|vit[oó]ria|thalita|female|feminin/i.test(v.name)})[0]||pt.filter(function(v){return /google/i.test(v.name)})[0]||pt[0]||null}catch(e){vozPt=null}}
+function VZ(){S.voz=S.voz||{};var v=S.voz;if(v.gen!=='m')v.gen='f';if(!(v.rate>=0.7&&v.rate<=1.5))v.rate=1;if(['airy','buttery','glassy','rounded'].indexOf(v.claude)<0)v.claude='airy';return v}
+var VZF=/luciana|francisca|thalita|vit[oó]ria|raquel|fernanda|camila|joana|female|feminin|mulher|x-afs|x-pmj|x-ptd-local-f/i,VZM=/felipe|daniel|ant[oô]nio|ricardo|f[aá]bio|eduardo|\bmale\b|masculin|homem|x-ptd|x-pte/i;
+function vozNota(v,gen){var n=(v.name||'')+' '+(v.voiceURI||''),sc=0;
+  if(/^pt[-_]BR/i.test(v.lang))sc+=20;else if(/^pt/i.test(v.lang))sc+=6;
+  if(/premium/i.test(n))sc+=9;if(/enhanced|melhorad|aprimorad|neural|natural|wavenet|studio/i.test(n))sc+=7;if(/network|online/i.test(n))sc+=5;if(v.localService===false)sc+=3;if(/google/i.test(n))sc+=2;
+  if(/compact|eloquence|grandpa|grandma|novelty|bad news|bells|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|bahh|boing/i.test(n))sc-=40;
+  if(gen==='m'){if(VZM.test(n))sc+=8;if(VZF.test(n))sc-=8}else{if(VZF.test(n))sc+=8;if(VZM.test(n))sc-=8}
+  return sc}
+function vozesPt(){try{var g=VZ().gen;return (speechSynthesis.getVoices()||[]).filter(function(v){return /^pt/i.test(v.lang)}).map(function(v){return {v:v,n:vozNota(v,g)}}).filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n}).map(function(x){return x.v})}catch(e){return []}}
+function escolheVoz(){try{var L=vozesPt(),nm=VZ().nome;vozPt=(nm&&L.filter(function(v){return v.name===nm})[0])||L[0]||null}catch(e){vozPt=null}}
 if(window.speechSynthesis){escolheVoz();try{speechSynthesis.addEventListener('voiceschanged',escolheVoz)}catch(e){}}
 function destravaVoz(){if(vozLib||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;vozLib=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
 function pararFala(){try{if(tts)tts.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function limpaFala(t){return String(t||'').replace(/\(Guardei para lembrar:[^)]*\)/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim()}
-function falarLocal(t){
+function pedacos(t){t=String(t).replace(/\s+/g,' ').trim();if(t.length<=300)return [t];var ps=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t],out=[],cur='';ps.forEach(function(p){if((cur+p).length>300&&cur){out.push(cur.trim());cur=''}cur+=p});if(cur.trim())out.push(cur.trim());return out}
+function falarLocal(t,forcar){
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
-  try{speechSynthesis.cancel();if(!vozPt)escolheVoz();
-    var ps=String(t).match(/[^.!?…]+[.!?…]*/g)||[t];
-    ps.forEach(function(p){p=p.trim();if(!p)return;var u=new SpeechSynthesisUtterance(p);u.lang='pt-BR';if(vozPt)u.voice=vozPt;u.rate=1;u.pitch=1.05;speechSynthesis.speak(u)});
+  try{var ss=speechSynthesis,ocup=ss.speaking||ss.pending;ss.cancel();escolheVoz();
+    var vz=VZ(),fala=function(){pedacos(t).forEach(function(p){var u=new SpeechSynthesisUtterance(p);if(vozPt){u.voice=vozPt;u.lang=vozPt.lang}else u.lang='pt-BR';u.rate=vz.rate;u.pitch=1;u.volume=1;ss.speak(u)})};
+    if(ocup)setTimeout(fala,120);else fala();
     return true}catch(e){return false}
 }
 function falar(t){
   if(!voiceOn||!t)return;t=limpaFala(masc(t));if(!t)return;
-  if(tts){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){if(!falarLocal(t))avisoSemVoz()})}catch(e){if(!falarLocal(t))avisoSemVoz()}return}
+  t=agM(t);var vz=VZ();
+  if(tts){try{tts.speak(t,{language:'pt-BR',voice:vz.claude,rate:vz.rate}).catch(function(e){if(e&&(e.code==='busy'||e.code==='rate_limited'))return;if(!falarLocal(t))avisoSemVoz()})}catch(e){if(!falarLocal(t))avisoSemVoz()}return}
   if(!falarLocal(t))avisoSemVoz();
 }
+
+function agM(t){if(VZ().gen!=='m'||!t)return t;return String(t).replace(/\bObrigada\b/g,'Obrigado').replace(/\bobrigada\b/g,'obrigado').replace(/\b(sou|eu sou) a (?=[A-ZÀ-Ú])/g,'$1 o ').replace(/\bsua companheira\b/g,'seu companheiro').replace(/\bcompanheira\b/g,'companheiro').replace(/\bFico muito feliz\b/g,'Fico muito feliz').replace(/\bA partir de agora eu sou a\b/g,'A partir de agora eu sou o')}
+var VOZES_C=[['airy','Leve'],['buttery','Macia'],['glassy','Clara'],['rounded','Serena']],FRASE_TESTE='Oi! Estou aqui com você. Vamos conversar com calma, no seu tempo?';
+function vozHtml(){
+  var vz=VZ(),h='<div class="hd"><h2 class="h1" style="margin:0">Voz da assistente</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div>';
+  h+='<button class="btn '+(voiceOn?'':'ghost')+'" type="button" data-a="voz" style="margin-bottom:12px">Resposta em voz: '+(voiceOn?'ligada':'desligada')+'</button>';
+  h+='<p class="l">Como é a assistente</p><div class="bvgen" role="radiogroup"><label><input type="radio" name="vzG" value="f"'+(vz.gen==='f'?' checked':'')+'> Voz feminina<br><small>fala “obrigada”</small></label><label><input type="radio" name="vzG" value="m"'+(vz.gen==='m'?' checked':'')+'> Voz masculina<br><small>fala “obrigado”</small></label></div>';
+  if(tts){
+    h+='<p class="l" style="margin-top:14px">Voz do Claude (mais natural)</p><p class="note" style="margin:0 0 8px">Toque em Ouvir e escolha a que mais combina com você.</p><div class="vzlist">';
+    VOZES_C.forEach(function(c){h+='<div class="vzit'+(vz.claude===c[0]?' on':'')+'"><button type="button" class="vzpick" data-a="vzC" data-v="'+c[0]+'">'+(vz.claude===c[0]?'✓ ':'')+c[1]+'</button><button type="button" class="vt" data-a="vzOuvirC" data-v="'+c[0]+'">▶ Ouvir</button></div>'});
+    h+='</div>';
+  }else{
+    var L=vozesPt();
+    h+='<p class="l" style="margin-top:14px">Voz deste celular</p>';
+    if(L.length){h+='<select class="f" id="vzSel"><option value="">Automática (a mais natural)</option>'+L.map(function(v,i){return '<option value="'+esc(v.name)+'"'+(vz.nome===v.name?' selected':'')+'>'+(i===0?'★ ':'')+esc(v.name)+'</option>'}).join('')+'</select>'}
+    else h+='<p class="note">Ainda não encontrei vozes em português neste celular. Veja como baixar abaixo.</p>';
+    h+='<button class="btn ghost" type="button" data-a="vzOuvir" style="margin-top:10px">▶ Ouvir esta voz</button>';
+  }
+  h+='<label class="l" for="vzRate" style="margin-top:14px">Velocidade: <b id="vzRv">'+Math.round(vz.rate*100)+'%</b></label><input type="range" id="vzRate" min="0.8" max="1.3" step="0.05" value="'+vz.rate+'" style="width:100%">';
+  if(!tts){
+    var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+    h+='<div class="card" style="margin-top:14px">'+hh('t','heart','Deixe a voz bem humana (grátis)')+(ios?
+      '<ol class="vzpasso"><li>Abra <b>Ajustes</b> do iPhone.</li><li><b>Acessibilidade</b> &gt; <b>Conteúdo Falado</b> &gt; <b>Vozes</b>.</li><li><b>Português (Brasil)</b>.</li><li>Toque numa voz e baixe a versão <b>Melhorada</b> ou <b>Premium</b>: feminina (ex.: Luciana) ou masculina (ex.: Felipe).</li><li>Feche e abra o Fôlego de novo e escolha a voz aqui (a melhor aparece com ★).</li></ol>':
+      '<ol class="vzpasso"><li>Abra as <b>Configurações</b> do Android.</li><li>Procure por <b>Saída de texto para fala</b> (ou Conversão de texto em voz).</li><li>Em <b>Mecanismo preferido</b>, escolha <b>Serviços de fala do Google</b> e toque na engrenagem ⚙.</li><li><b>Instalar dados de voz</b> &gt; <b>Português (Brasil)</b>: escolha uma voz feminina ou masculina e baixe.</li><li>Feche e abra o Fôlego de novo e toque em Ouvir.</li></ol>')+'<p class="note" style="margin:6px 0 0">A voz mais natural de todas é a do Claude: use o Fôlego pelo app do Claude.</p></div>';
+  }
+  return h+'<button class="btn" type="button" data-a="closeSheet" style="margin-top:12px">Pronto</button>';
+}
+function abrirVoz(){escolheVoz();$('#sheet').setAttribute('aria-label','Voz da assistente');var sb=$('#sheetBox'),y=$('#sheet').hidden?0:sb.scrollTop;sb.innerHTML=vozHtml();$('#sheet').hidden=false;sb.scrollTop=y}
+function ouvirTeste(c){destravaVoz();var t=agM('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?'),vz=VZ();
+  if(c&&tts){try{tts.speak(t,{language:'pt-BR',voice:c,rate:vz.rate}).catch(function(e){toast('Não consegui tocar agora ('+((e&&e.code)||'erro')+').')})}catch(e){}return}
+  if(!falarLocal(t))toast('Este aparelho não tem voz disponível aqui.')}
+try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',function(){if(!$('#sheet').hidden&&$('#vzSel')===null&&$('#sheetBox').querySelector('.vzpasso'))abrirVoz()})}catch(e){}
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='vzSel'){VZ().nome=t.value;salvar();escolheVoz();ouvirTeste()}else if(t.name==='vzG'){var vz=VZ();vz.gen=t.value;vz.nome='';salvar();escolheVoz();abrirVoz();ouvirTeste(tts?vz.claude:null)}else if(t.id==='vzRate'){VZ().rate=+t.value;salvar();ouvirTeste(tts?VZ().claude:null)}});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='vzRate'){var b=$('#vzRv');if(b)b.textContent=Math.round(t.value*100)+'%'}});
 function avisoSemVoz(){if(!window.__fav){window.__fav=1;try{toast('A voz não está disponível neste aparelho. As respostas aparecem escritas.')}catch(x){}}}
 function ouvindoUI(on,txt){
   var o=$('#ouv');
@@ -1438,7 +1487,7 @@ document.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter'
 document.addEventListener('keyup',function(e){if((e.key===' '||e.key==='Enter')&&e.target&&e.target.id==='micBtn'&&ptt.ativo)micUp()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&ptt.ativo)micUp()});
 function contextoCheck(){
-  var pj=jornada(),pf='A pessoa se chama '+NM()+(GEN()==='m'?' e é homem: trate-o no masculino (cansado, sozinho, pronto). Os textos de contexto abaixo às vezes dizem ela; entenda como ele':' e é mulher: trate-a no feminino')+'. Chame pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. O tesouro da vida '+(GEN()==='m'?'dele':'dela')+' é '+filha()+((S.fam&&S.fam.rel)?' ('+S.fam.rel+')':(filha()==='Luiza'?' (filha)':''))+'; lembre de '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem fazer arte (sem beber). ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var pj=jornada(),pf='Você, a assistente, fala de si no '+(VZ().gen==='m'?'masculino (obrigado, companheiro)':'feminino (obrigada, companheira)')+'. Fale como uma pessoa real conversando: frases naturais, com contrações do dia a dia (tá, pra, a gente), sem soar formal. '+'A pessoa se chama '+NM()+(GEN()==='m'?' e é homem: trate-o no masculino (cansado, sozinho, pronto). Os textos de contexto abaixo às vezes dizem ela; entenda como ele':' e é mulher: trate-a no feminino')+'. Chame pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. O tesouro da vida '+(GEN()==='m'?'dele':'dela')+' é '+filha()+((S.fam&&S.fam.rel)?' ('+S.fam.rel+')':(filha()==='Luiza'?' (filha)':''))+'; lembre de '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem fazer arte (sem beber). ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
   var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
   var e=S.entries[ks[ks.length-1]];
   return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de fazer arte '+e.bere+', sono '+e.sono+'.';
@@ -2090,7 +2139,11 @@ document.addEventListener('click',function(e){
   else if(a==='startBreath')iniciarRespirar();
   else if(a==='stopBreath'){if(window.__pararResp)window.__pararResp()}
   else if(a==='send'){var ci=$('#cin');if(ci){var v2=ci.value;ci.value='';enviar(v2)}}
-  else if(a==='voz'){voiceOn=!voiceOn;try{localStorage.setItem('folego-voz',voiceOn?'1':'0')}catch(e){}if(!voiceOn)pararFala();else destravaVoz();b.textContent='Voz: '+(voiceOn?'ligada':'desligada')}
+  else if(a==='voz'){voiceOn=!voiceOn;try{localStorage.setItem('folego-voz',voiceOn?'1':'0')}catch(e){}if(!voiceOn)pararFala();else destravaVoz();abrirVoz();var vb=$('#vozBtn');if(vb)vb.textContent='🔊 Voz: '+(voiceOn?'ligada':'desligada')}
+  else if(a==='vozCfg'){abrirVoz()}
+  else if(a==='vzC'){VZ().claude=D.v;salvar();abrirVoz();ouvirTeste(D.v)}
+  else if(a==='vzOuvirC'){ouvirTeste(D.v)}
+  else if(a==='vzOuvir'){ouvirTeste()}
   else if(a==='chip'){if(D.t==='ajuda')abrirSheet();else go(D.t)}
 });
 document.addEventListener('change',function(e){
