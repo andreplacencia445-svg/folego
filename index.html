@@ -551,6 +551,9 @@ input,textarea,select{font-size:16px!important}
 .vzaviso{margin:0 0 6px;border-radius:16px;padding:12px 14px;background:#FEF3C7;color:#78350F;border:1px solid #FCD34D}.vzaviso p{margin:6px 0}.vzaviso .vzpasso{color:#78350F}
 :root[data-theme="dark"] .vzaviso{background:#3A2E12;color:#FDE68A;border-color:#78591A}:root[data-theme="dark"] .vzaviso .vzpasso{color:#FDE68A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vzaviso{background:#3A2E12;color:#FDE68A;border-color:#78591A}:root:not([data-theme="light"]) .vzaviso .vzpasso{color:#FDE68A}}
+
+.gbox{border-radius:18px;padding:14px;margin:0 0 10px;background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(13,148,136,.12));border:1.5px solid rgba(124,58,237,.25)}.gbox>b{display:block;font-size:16px}.gbox p{margin:6px 0}
+.gcomo{margin-top:10px}.gcomo summary{cursor:pointer;font-weight:700;color:var(--teal-ink)}
 </style>
 <div id="app">
   <header class="top">
@@ -646,7 +649,7 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612280057',swReg=null;
+var VERSAO='202612281248',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
 function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
@@ -1368,7 +1371,7 @@ function abrirAg(){$('#sheet').setAttribute('aria-label','Nome da assistente');$
 /* ===== Voz ===== */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null,rec=null,ptt={ativo:false,feito:true},vozLib=false,vozPt=null,ANDR=/Android/i.test(navigator.userAgent||'');
 function temMic(){return !!(dict||SR)}
-function VZ(){/* só voz feminina */S.voz=S.voz||{};var v=S.voz;v.gen='f';if(!(v.rate>=0.7&&v.rate<=1.5))v.rate=1;v.claude='rounded';if(v.motor!=='aparelho')v.motor='claude';return v}
+function VZ(){/* só voz feminina */S.voz=S.voz||{};var v=S.voz;v.gen='f';if(!(v.rate>=0.7&&v.rate<=1.5))v.rate=1;v.claude='rounded';if(v.motor!=='aparelho'&&v.motor!=='google')v.motor='claude';return v}
 var VZF=/luciana|francisca|thalita|vit[oó]ria|raquel|fernanda|camila|joana|female|feminin|mulher|x-afs|x-pmj|x-ptd-local-f/i,VZM=/felipe|daniel|ant[oô]nio|ricardo|f[aá]bio|eduardo|\bmale\b|masculin|homem|x-ptd|x-pte/i;
 function vozNota(v,gen){var n=(v.name||'')+' '+(v.voiceURI||''),sc=0;
   if(/^pt[-_]BR/i.test(v.lang))sc+=20;else if(/^pt/i.test(v.lang))sc+=6;
@@ -1380,8 +1383,8 @@ function vozNota(v,gen){var n=(v.name||'')+' '+(v.voiceURI||''),sc=0;
 function vozesPt(){try{var g=VZ().gen;return (speechSynthesis.getVoices()||[]).filter(function(v){return /^pt/i.test(v.lang)}).map(function(v){return {v:v,n:vozNota(v,g)}}).filter(function(x){return x.n>0&&!VZM.test((x.v.name||'')+' '+(x.v.voiceURI||''))}).sort(function(a,b){return b.n-a.n}).map(function(x){return x.v})}catch(e){return []}}
 function escolheVoz(){try{var L=vozesPt(),nm=VZ().nome;vozPt=(nm&&L.filter(function(v){return v.name===nm})[0])||L[0]||null}catch(e){vozPt=null}}
 if(window.speechSynthesis){escolheVoz();try{speechSynthesis.addEventListener('voiceschanged',escolheVoz)}catch(e){}}
-function destravaVoz(){if(vozLib||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;vozLib=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
-function pararFala(){try{if(tts)tts.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function destravaVoz(){try{if(gKey()||gAud)gDestrava()}catch(e){}if(vozLib||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;vozLib=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
+function pararFala(){try{gParar()}catch(e){}try{if(tts)tts.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function limpaFala(t){return String(t||'').replace(/\(Guardei para lembrar:[^)]*\)/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim()}
 function pedacos(t){t=String(t).replace(/\s+/g,' ').trim();if(t.length<=300)return [t];var ps=t.match(/[^.!?…]+[.!?…]*\s*/g)||[t],out=[],cur='';ps.forEach(function(p){if((cur+p).length>300&&cur){out.push(cur.trim());cur=''}cur+=p});if(cur.trim())out.push(cur.trim());return out}
 function falarLocal(t,vozF){
@@ -1393,8 +1396,9 @@ function falarLocal(t,vozF){
 }
 function falar(t){
   if(!voiceOn||!t)return;t=limpaFala(masc(t));if(!t)return;
-  t=agM(t);var vz=VZ();
-  if(tts&&vz.motor!=='aparelho'){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{tts.speak(t,{language:'pt-BR',voice:vz.claude,rate:vz.rate}).catch(function(e){if(e&&(e.code==='busy'||e.code==='rate_limited'))return;if(!falarLocal(t))avisoSemVoz()})}catch(e){if(!falarLocal(t))avisoSemVoz()}return}
+  t=agM(t);var vz=VZ(),mo=motorAtual();
+  if(mo==='google'){gFalar(t);return}
+  if(mo==='claude'){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{tts.speak(t,{language:'pt-BR',voice:vz.claude,rate:vz.rate}).catch(function(e){if(e&&(e.code==='busy'||e.code==='rate_limited'))return;if(!falarLocal(t))avisoSemVoz()})}catch(e){if(!falarLocal(t))avisoSemVoz()}return}
   try{if(tts)tts.stop()}catch(e){}
   if(!falarLocal(t))avisoSemVoz();
 }
@@ -1403,18 +1407,80 @@ function agM(t){if(VZ().gen!=='m'||!t)return t;return String(t).replace(/\bObrig
 var VOZES_C=[['airy','Leve'],['buttery','Macia'],['glassy','Clara'],['rounded','Serena']],FRASE_TESTE='Oi! Estou aqui com você. Vamos conversar com calma, no seu tempo?';
 function vozQual(v){if(!v)return '';var n=(v.name||'')+' '+(v.voiceURI||'');if(/premium/i.test(n))return 'premium';if(/enhanced|melhorad|aprimorad|neural|natural|wavenet|studio|network|online/i.test(n)||v.localService===false)return 'humanizada';if(/compact|com\.apple/i.test(n)||/^(Luciana|Joana|Catarina)$/i.test(v.name||''))return 'basica';return ''}
 function qualTxt(q){return q==='premium'?'Premium · a mais humana':q==='humanizada'?'Humanizada':q==='basica'?'Básica (mais robótica)':'Deste celular'}
-function vozAtualTxt(){var vz=VZ();if(tts&&vz.motor!=='aparelho')return {n:'Voz do Claude',q:'humanizada'};escolheVoz();return vozPt?{n:nomeVoz(vozPt.name),q:vozQual(vozPt)}:{n:'Voz padrão do celular',q:''}}
+
+/* ===== Voz humanizada do Google (Text-to-Speech). A chave fica só neste celular. ===== */
+var GK='folego-gkey',GV='folego-gvozes',gAud=null,gSrc=null,gEl=null,gErroAvisado=false,gSeq=0;
+function gKey(){try{return (localStorage.getItem(GK)||'').trim()}catch(e){return ''}}
+function motorAtual(){var vz=VZ();if(vz.motor==='aparelho')return 'aparelho';if(tts&&vz.motor!=='google')return 'claude';if(gKey())return 'google';return 'aparelho'}
+function gCtx(){try{if(!gAud){var AC=window.AudioContext||window.webkitAudioContext;if(AC)gAud=new AC()}if(gAud&&gAud.state==='suspended')gAud.resume();return gAud}catch(e){return null}}
+function gDestrava(){var c=gCtx();if(c){try{var b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}}
+  if(!gEl){gEl=new Audio();gEl.setAttribute('playsinline','');gEl.preload='auto'}
+  try{if(!gEl.__ok){gEl.__ok=1;gEl.src=wavMudo();gEl.volume=0;var p=gEl.play();if(p&&p.then)p.then(function(){gEl.pause();gEl.volume=1}).catch(function(){gEl.volume=1})}}catch(e){}}
+function wavMudo(){var n=800,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);var u=new Uint8Array(b),s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(s)}
+function gParar(){gSeq++;try{if(gSrc){gSrc.onended=null;gSrc.stop()}}catch(e){}gSrc=null;try{if(gEl){gEl.pause()}}catch(e){}}
+function gVozesCache(){try{var x=JSON.parse(localStorage.getItem(GV)||'null');if(x&&Array.isArray(x.l))return x.l}catch(e){}return null}
+function gCarregarVozes(k){k=k||gKey();return fetch('https://texttospeech.googleapis.com/v1/voices?languageCode=pt-BR&key='+encodeURIComponent(k)).then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:r.status,msg:(j&&j.error&&j.error.message)||''};return j})}).then(function(j){
+  var ord=function(n){return /Chirp3-HD/.test(n)?0:/Chirp-HD/.test(n)?1:/Studio/.test(n)?2:/Neural2/.test(n)?3:/Wavenet/.test(n)?4:9};
+  var l=(j.voices||[]).filter(function(v){return v.ssmlGender==='FEMALE'&&(v.languageCodes||[]).indexOf('pt-BR')>=0&&ord(v.name)<9}).map(function(v){return v.name}).sort(function(a,b){return ord(a)-ord(b)||a.localeCompare(b)});
+  try{localStorage.setItem(GV,JSON.stringify({t:Date.now(),l:l}))}catch(e){}return l})}
+function gNomeBonito(n){var m=String(n).match(/Chirp3-HD-(\w+)/);if(m)return m[1]+' · Google HD';m=String(n).match(/(Neural2|Wavenet|Studio|Chirp-HD)-(\w+)/);return m?(m[1]==='Neural2'?'Neural':m[1]==='Wavenet'?'WaveNet':m[1])+' '+m[2]+' · Google':n}
+function gVozAtual(){var l=gVozesCache()||[],v=VZ().gvoz;return (v&&l.indexOf(v)>=0)?v:(l[0]||'pt-BR-Chirp3-HD-Leda')}
+function gSintetizar(t,voz){var k=gKey(),vz=VZ(),body=function(rate){var b={input:{text:t},voice:{languageCode:'pt-BR',name:voz},audioConfig:{audioEncoding:'MP3'}};if(rate&&Math.abs(vz.rate-1)>0.01)b.audioConfig.speakingRate=vz.rate;return JSON.stringify(b)};
+  var pedir=function(rate){return fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:body(rate)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw {code:r.status,msg:(j&&j.error&&j.error.message)||''};return j.audioContent})})};
+  return pedir(true).catch(function(e){if(e&&e.code===400&&Math.abs(vz.rate-1)>0.01)return pedir(false);throw e})}
+function b64buf(b){var s=atob(b),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return u.buffer}
+function gTocar(b64,seq){
+  return new Promise(function(ok,no){
+    if(seq!==gSeq)return ok();
+    var c=gCtx();
+    var viaEl=function(){try{if(!gEl){gEl=new Audio();gEl.setAttribute('playsinline','')}gEl.volume=1;gEl.src='data:audio/mpeg;base64,'+b64;gEl.onended=ok;var p=gEl.play();if(p&&p.catch)p.catch(no)}catch(e){no(e)}};
+    if(!c)return viaEl();
+    try{c.decodeAudioData(b64buf(b64),function(buf){if(seq!==gSeq)return ok();try{var s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.onended=function(){if(gSrc===s)gSrc=null;ok()};gSrc=s;s.start(0)}catch(e){viaEl()}},function(){viaEl()})}catch(e){viaEl()}
+  })}
+function gFalar(t,voz,teste){
+  gParar();try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{if(tts)tts.stop()}catch(e){}
+  var seq=++gSeq,partes=pedacos(t).reduce(function(a,p){var l=a[a.length-1];if(l&&(l+' '+p).length<=1200)a[a.length-1]=l+' '+p;else a.push(p);return a},[]);
+  voz=voz||gVozAtual();
+  var cadeia=Promise.resolve(),prox=gSintetizar(partes[0],voz);
+  partes.forEach(function(p,i){var esta=i===0?prox:null;cadeia=cadeia.then(function(){if(seq!==gSeq)return;var pr=esta||gSintetizar(p,voz);return pr.then(function(b){return gTocar(b,seq)})})});
+  return cadeia.catch(function(e){if(seq!==gSeq)return;
+    var m=e&&e.code===403?'A chave do Google não foi aceita'+((e.msg||'').indexOf('referer')>=0||(e.msg||'').indexOf('Referer')>=0?' neste endereço':'')+'.':e&&e.code===429?'O limite da voz do Google foi atingido por hoje.':'Sem internet para a voz humanizada agora.';
+    if(teste)toast(m+' Usei a voz do celular.');else if(!gErroAvisado){gErroAvisado=true;toast(m+' Usando a voz do celular.')}
+    falarLocal(t)})}
+function gSalvarChave(){var f=$('#gkIn'),k=((f&&f.value)||'').replace(/\s+/g,'');var er=$('#gkErr');
+  if(!/^AIza[0-9A-Za-z_\-]{30,}$/.test(k)){if(er)er.textContent='Essa chave não parece certa. Ela começa com AIza e tem uns 39 caracteres.';return}
+  if(er)er.textContent='Testando a chave…';gDestrava();
+  gCarregarVozes(k).then(function(l){if(!l.length)throw {code:0,msg:'sem vozes'};try{localStorage.setItem(GK,k)}catch(e){}var vz=VZ();vz.motor='google';vz.gvoz=l[0];salvar();gErroAvisado=false;abrirVoz();toast('Pronto! Voz humanizada ligada.');gFalar(fraseVoz(),l[0],true)})
+  .catch(function(e){var m=e&&e.code===403?((e.msg||'').toLowerCase().indexOf('referer')>=0?'A chave está travada para outro endereço. Libere o endereço andreplacencia445-svg.github.io/* na chave.':(e.msg||'').toLowerCase().indexOf('disabled')>=0||(e.msg||'').toLowerCase().indexOf('not been used')>=0?'Falta ativar a "Cloud Text-to-Speech API" no Google Cloud.':'O Google recusou a chave: '+(e.msg||'confira se copiou certo')+'.'):e&&e.code===400?'Chave inválida. Confira se copiou inteira.':'Não consegui testar agora (sem internet?). Tente de novo.';if(er)er.textContent=m})}
+function fraseVoz(){return limpaFala(masc(agM('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?')))}
+function gHtml(){
+  var k=gKey(),mo=motorAtual(),h='<div class="gbox">';
+  if(!k){
+    h+='<b>✨ Voz humanizada do Google (recomendada)</b><p>Fala como uma pessoa de verdade, sem mexer nas configurações do celular. É grátis até 1 milhão de letras por mês, muito mais do que vocês vão usar.</p>'
+     +'<label class="l" for="gkIn">Cole aqui a chave do Google</label><input class="f" id="gkIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><p class="note" id="gkErr" role="alert" style="margin:6px 0"></p><button class="btn" type="button" data-a="gkSalvar">Ligar a voz humanizada</button>'
+     +'<details class="gcomo"><summary>Como conseguir a chave (uma vez só, uns 10 minutos)</summary><ol class="vzpasso"><li>No computador ou no celular, entre em <b>console.cloud.google.com</b> com uma conta Google.</li><li>Crie um projeto (ex.: <b>Folego</b>) e ative o faturamento (pede um cartão; o uso de vocês fica dentro do grátis).</li><li>No menu, vá em <b>APIs e serviços &gt; Biblioteca</b>, procure <b>Cloud Text-to-Speech API</b> e toque em <b>Ativar</b>.</li><li>Vá em <b>APIs e serviços &gt; Credenciais &gt; Criar credenciais &gt; Chave de API</b>.</li><li>Na chave, em <b>Restrições do aplicativo</b>, escolha <b>Sites</b> e adicione <b>andreplacencia445-svg.github.io/*</b>. Em <b>Restrições de API</b>, escolha só a <b>Cloud Text-to-Speech API</b>. Salve.</li><li>Copie a chave (começa com AIza) e cole aqui. No celular da Rosi, cole a mesma chave uma vez.</li></ol></details>';
+  }else{
+    var l=gVozesCache()||[],at=gVozAtual();
+    h+='<b>✨ Vozes humanizadas do Google</b><p class="note" style="margin:2px 0 8px">Femininas, em português do Brasil. Toque para escolher.</p><div class="vzlist">';
+    if(!l.length)h+='<p class="note">Carregando as vozes…</p>';
+    l.slice(0,12).forEach(function(n){var on=mo==='google'&&n===at;h+='<div class="vzit'+(on?' on':'')+'"><button type="button" class="vzpick" data-a="gEsc" data-v="'+esc(n)+'">'+(on?'✓ ':'')+esc(gNomeBonito(n))+'<small>'+(/Chirp3-HD/.test(n)?'★ Humanizada HD':'Humanizada')+'</small></button><button type="button" class="vt" data-a="gOuvir" data-v="'+esc(n)+'">▶ Ouvir</button></div>'});
+    h+='</div><button class="btn ghost small" type="button" data-a="gkTirar" style="margin-top:8px">Remover a chave deste celular</button>';
+  }
+  return h+'</div>';
+}
+function vozAtualTxt(){var vz=VZ(),mo=motorAtual();if(mo==='claude')return {n:'Voz do Claude',q:'humanizada'};if(mo==='google')return {n:gNomeBonito(gVozAtual()),q:'humanizada'};escolheVoz();return vozPt?{n:nomeVoz(vozPt.name),q:vozQual(vozPt)}:{n:'Voz padrão do celular',q:''}}
 function nomeVoz(n){return String(n).replace(/\s*\((Portugu[eê]s|Portuguese)[^)]*\)\)?/i,'').replace(/^Google\s+portugu[eê]s\s+do\s+Brasil$/i,'Google (Brasil)').trim()||n}
 function vozHtml(){
   escolheVoz();
-  var vz=VZ(),L=vozesPt(),usaC=tts&&vz.motor!=='aparelho',ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  var vz=VZ(),L=vozesPt(),mo=motorAtual(),usaC=mo==='claude',ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
   var h='<div class="hd"><h2 class="h1" style="margin:0">Voz da assistente</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div>';
   h+='<button class="btn '+(voiceOn?'':'ghost')+'" type="button" data-a="voz" style="margin-bottom:12px">Resposta em voz: '+(voiceOn?'ligada':'desligada')+'</button>';
   var temBoa=L.some(function(v){var q=vozQual(v);return q==='premium'||q==='humanizada'}),andr=/Android/i.test(navigator.userAgent||'');
-  if(!usaC&&!temBoa)h+='<div class="vzaviso"><b>'+(andr?'No Android, a voz humanizada vem das configurações do celular.':'Este celular só tem a voz básica, que soa robótica.')+'</b><p>Para ter uma voz feminina humanizada (grátis, uma vez só):</p>'+(ios?'<ol class="vzpasso"><li>Abra <b>Ajustes</b>.</li><li><b>Acessibilidade</b> &gt; <b>Conteúdo Falado</b> &gt; <b>Vozes</b>.</li><li><b>Português (Brasil)</b> &gt; <b>Luciana</b>.</li><li>Toque em <b>Luciana (Melhorada)</b> ou <b>Premium</b> para baixar.</li><li>Feche o Fôlego (arraste para cima) e abra de novo. Ela aparece aqui como Humanizada.</li></ol>':'<ol class="vzpasso"><li>Abra as <b>Configurações</b>.</li><li>Procure <b>Saída de texto para fala</b>.</li><li><b>Serviços de fala do Google</b> &gt; ⚙ &gt; <b>Instalar dados de voz</b> &gt; <b>Português (Brasil)</b>.</li><li>Ouça as vozes, escolha uma <b>feminina</b> e baixe.</li><li>Feche o Fôlego e abra de novo.</li></ol>')+'</div>';
+  if(!tts)h+=gHtml();
+  if(mo==='aparelho'&&!temBoa&&gKey())h+='';else if(mo==='aparelho'&&!temBoa)h+='<div class="vzaviso"><b>'+(andr?'No Android, a voz humanizada vem das configurações do celular.':'Este celular só tem a voz básica, que soa robótica.')+'</b><p>Para ter uma voz feminina humanizada (grátis, uma vez só):</p>'+(ios?'<ol class="vzpasso"><li>Abra <b>Ajustes</b>.</li><li><b>Acessibilidade</b> &gt; <b>Conteúdo Falado</b> &gt; <b>Vozes</b>.</li><li><b>Português (Brasil)</b> &gt; <b>Luciana</b>.</li><li>Toque em <b>Luciana (Melhorada)</b> ou <b>Premium</b> para baixar.</li><li>Feche o Fôlego (arraste para cima) e abra de novo. Ela aparece aqui como Humanizada.</li></ol>':'<ol class="vzpasso"><li>Abra as <b>Configurações</b>.</li><li>Procure <b>Saída de texto para fala</b>.</li><li><b>Serviços de fala do Google</b> &gt; ⚙ &gt; <b>Instalar dados de voz</b> &gt; <b>Português (Brasil)</b>.</li><li>Ouça as vozes, escolha uma <b>feminina</b> e baixe.</li><li>Feche o Fôlego e abra de novo.</li></ol>')+'</div>';
   h+='<p class="l" style="margin-top:12px">Vozes femininas — toque para escolher</p><p class="note" style="margin:0 0 8px">Toque em ▶ Ouvir para escutar cada uma e escolha a que mais combina com você.</p><div class="vzlist">';
   if(tts)h+='<div class="vzit'+(usaC?' on':'')+'"><button type="button" class="vzpick" data-a="vzEsc" data-v="__claude">'+(usaC?'✓ ':'')+'Voz do Claude<small>★ a mais natural</small></button><button type="button" class="vt" data-a="vzOuvirC" data-v="rounded">▶ Ouvir</button></div>';
-  L.forEach(function(v,k){var on=!usaC&&vozPt&&vozPt.name===v.name;h+='<div class="vzit'+(on?' on':'')+'"><button type="button" class="vzpick" data-a="vzEsc" data-v="'+esc(v.name)+'">'+(on?'✓ ':'')+esc(nomeVoz(v.name))+'<small>'+(k===0&&!tts?'★ ':'')+qualTxt(vozQual(v))+'</small></button><button type="button" class="vt" data-a="vzOuvirDev" data-v="'+esc(v.name)+'">▶ Ouvir</button></div>'});
+  L.forEach(function(v,k){var on=mo==='aparelho'&&vozPt&&vozPt.name===v.name;h+='<div class="vzit'+(on?' on':'')+'"><button type="button" class="vzpick" data-a="vzEsc" data-v="'+esc(v.name)+'">'+(on?'✓ ':'')+esc(nomeVoz(v.name))+'<small>'+(k===0&&!tts?'★ ':'')+qualTxt(vozQual(v))+'</small></button><button type="button" class="vt" data-a="vzOuvirDev" data-v="'+esc(v.name)+'">▶ Ouvir</button></div>'});
   if(!tts&&!L.length)h+='<p class="note">Ainda não encontrei vozes em português neste celular. Veja abaixo como baixar.</p>';
   h+='</div>';
   h+='<label class="l" for="vzRate" style="margin-top:14px">Velocidade: <b id="vzRv">'+Math.round(vz.rate*100)+'%</b></label><input type="range" id="vzRate" min="0.8" max="1.3" step="0.05" value="'+vz.rate+'" style="width:100%">';
@@ -1423,8 +1489,8 @@ function vozHtml(){
       '<ol class="vzpasso"><li>Abra as <b>Configurações</b> do Android.</li><li>Procure <b>Saída de texto para fala</b>.</li><li>Em <b>Serviços de fala do Google</b>, toque na engrenagem ⚙ &gt; <b>Instalar dados de voz</b> &gt; <b>Português (Brasil)</b>.</li><li>Ouça as vozes, escolha uma <b>voz feminina</b> e baixe.</li><li>Feche e abra o Fôlego de novo: ela aparece nesta lista.</li></ol>')+'</div>';
   return h+'<button class="btn" type="button" data-a="closeSheet" style="margin-top:12px">Pronto</button>';
 }
-function abrirVoz(){escolheVoz();$('#sheet').setAttribute('aria-label','Voz da assistente');var sb=$('#sheetBox'),y=$('#sheet').hidden?0:sb.scrollTop;sb.innerHTML=vozHtml();$('#sheet').hidden=false;sb.scrollTop=y}
-function ouvirTeste(){destravaVoz();var vz=VZ(),t=limpaFala(masc('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?'));
+function abrirVoz(){escolheVoz();if(gKey()&&!gVozesCache()&&!window.__gCarregando){window.__gCarregando=1;gCarregarVozes().then(function(){window.__gCarregando=0;if(!$('#sheet').hidden)abrirVoz()}).catch(function(){window.__gCarregando=0})}$('#sheet').setAttribute('aria-label','Voz da assistente');var sb=$('#sheetBox'),y=$('#sheet').hidden?0:sb.scrollTop;sb.innerHTML=vozHtml();$('#sheet').hidden=false;sb.scrollTop=y}
+function ouvirTeste(){destravaVoz();if(motorAtual()==='google'){gFalar(fraseVoz(),null,true);return}var vz=VZ(),t=limpaFala(masc('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?'));
   if(tts&&vz.motor!=='aparelho'){try{speechSynthesis.cancel()}catch(e){}try{tts.speak(t,{language:'pt-BR',voice:vz.claude,rate:vz.rate}).catch(function(e){toast('Não consegui tocar agora ('+((e&&e.code)||'erro')+').')})}catch(e){}return}
   try{if(tts)tts.stop()}catch(e){}if(!falarLocal(t))toast('Este celular não tem voz disponível aqui.')}
 try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',function(){if(S.screen==='inicio'&&$('#sheet').hidden){var y=$('#main').scrollTop;render();$('#main').scrollTop=y}});speechSynthesis.addEventListener('voiceschanged',function(){if($('#sheet').getAttribute('aria-label')==='Voz da assistente'&&!$('#sheet').hidden){abrirVoz();return}if(!$('#sheet').hidden&&$('#vzSel')===null&&$('#sheetBox').querySelector('.vzpasso'))abrirVoz()})}catch(e){}
@@ -2155,6 +2221,10 @@ document.addEventListener('click',function(e){
   else if(a==='atualizarApp'){if(window.__buscarAtu)window.__buscarAtu();else{toast('Atualizando o app…');setTimeout(function(){location.reload()},600)}}
     else if(a==='vzOuvirC'){destravaVoz();try{speechSynthesis.cancel()}catch(e){}try{tts.speak(limpaFala(masc('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?')),{language:'pt-BR',voice:'rounded',rate:VZ().rate}).catch(function(){})}catch(e){}}
   else if(a==='vzOuvir'){ouvirTeste()}
+  else if(a==='gkSalvar'){gSalvarChave()}
+  else if(a==='gkTirar'){try{localStorage.removeItem(GK);localStorage.removeItem(GV)}catch(e){}var vg=VZ();if(vg.motor==='google')vg.motor='claude';salvar();gParar();abrirVoz()}
+  else if(a==='gEsc'){gDestrava();var vg2=VZ();vg2.motor='google';vg2.gvoz=D.v;salvar();abrirVoz();gFalar(fraseVoz(),D.v,true)}
+  else if(a==='gOuvir'){gDestrava();gFalar(fraseVoz(),D.v,true)}
   else if(a==='vzEsc'){var ve=VZ();if(D.v==='__claude'){ve.motor='claude'}else{ve.motor='aparelho';ve.nome=D.v}salvar();abrirVoz();ouvirTeste()}
   else if(a==='vzOuvirDev'){destravaVoz();try{if(tts)tts.stop()}catch(e){}var vd=vozesPt().filter(function(x){return x.name===D.v})[0];if(!falarLocal(limpaFala(masc('Oi, '+NM()+'! Eu sou a '+nomeAg()+'. Estou aqui com você. Vamos conversar com calma, no seu tempo?')),vd))toast('Este celular não tem voz disponível aqui.')}
   else if(a==='chip'){if(D.t==='ajuda')abrirSheet();else go(D.t)}
