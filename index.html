@@ -30,6 +30,7 @@ button,input,textarea{font:inherit;color:inherit}
 a{color:var(--teal-ink)}
 :focus-visible{outline:3px solid var(--teal-ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -519,6 +520,25 @@ input,textarea,select{font-size:16px!important}
 .ocons ul{margin:6px 0 0;padding-left:20px}
 .ocons li{margin:3px 0}
 
+
+/* ---- Voz, galeria, do meu jeito ---- */
+#toast{pointer-events:none}
+#app:has(#main.chatmode) .toast{bottom:calc(150px + env(safe-area-inset-bottom))!important}
+#micBtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#micBtn.rec{background:#E11D48!important;color:#fff!important;transform:scale(1.12);box-shadow:0 0 0 8px rgba(225,29,72,.18)}
+.pttnote{margin:0!important;padding:6px 16px;font-size:13px}
+#ouv{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:9998;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.ouvc{background:var(--surface);color:var(--ink);border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:16px 18px;max-width:420px;width:100%;text-align:center}
+.ouvc p{margin:6px 0 0;color:var(--muted);font-size:15px;max-height:120px;overflow:auto}
+.ouvb{position:relative;width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:#E11D48;color:#fff;display:grid;place-items:center}
+.ouvb svg{width:28px;height:28px;position:relative;z-index:1;stroke:#fff!important;fill:none!important}
+.ouvb span{position:absolute;inset:0;border-radius:50%;background:#E11D48;opacity:.35;animation:ouvp 1.2s ease-out infinite}
+@keyframes ouvp{from{transform:scale(1);opacity:.45}to{transform:scale(1.7);opacity:0}}
+.m.dig{display:inline-flex;gap:5px;padding:14px 16px}.m.dig span{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;animation:dg 1s infinite}.m.dig span:nth-child(2){animation-delay:.15s}.m.dig span:nth-child(3){animation-delay:.3s}@keyframes dg{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:.8;transform:translateY(-3px)}}
+.bvgen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.bvgen label{border:2px solid rgba(13,148,136,.25);border-radius:14px;padding:10px 12px;font-weight:600;cursor:pointer}.bvgen label:has(input:checked){border-color:#0D9488;background:rgba(13,148,136,.08)}.bvgen small{font-weight:400;opacity:.75}.bvgen input{accent-color:#0D9488}
+.galcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -2px 6px}.galcat{flex:none;border:1.5px solid rgba(13,148,136,.3);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:600 14px inherit;cursor:pointer}.galcat.on{background:#0D9488;border-color:#0D9488;color:#fff}
+.galgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.galit{padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;aspect-ratio:1;cursor:pointer;background:#e2e8f0}.galit img{width:100%;height:100%;object-fit:cover;display:block}.galit.on{border-color:#0D9488;box-shadow:0 0 0 2px #fff inset}
+.chat .info .ib{flex:1 1 100%!important;min-width:0;flex-wrap:wrap!important}
 </style>
 <div id="app">
   <header class="top">
@@ -537,8 +557,8 @@ input,textarea,select{font-size:16px!important}
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var KEY='folego-v1';
-var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',plano:{},grat:{},ondas:[],ondaAt:null,sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},perfil:null,deslizes:[],consumos:[],updated:0};
-var editPerfil=false,confirmSlip=false,aposDeslize=false,scene='floresta',draft=null,chat=[],busy=false,timers=[],wait=null,lastResult=null,tts=null,dict=null,pendingVoice='',voiceOn=true,dbDoc=null;
+var S={screen:'inicio',entries:{},contacts:[{id:'c1',nome:'André',tel:''},{id:'c2',nome:'Mãe',tel:''},{id:'c3',nome:'Pessoa de confiança',tel:''}],playlist:'',msgWa:'',plano:{},grat:{},ondas:[],ondaAt:null,sph:{dias:{},hora:0},dados:{},mem:[],tema:'auto',sobre:{},fam:{filha:'Luiza',legenda:''},agente:'',gen:'f',nome:'',cfgOk:false,cmp:null,perfil:null,deslizes:[],consumos:[],updated:0};
+var editPerfil=false,confirmSlip=false,aposDeslize=false,scene='floresta',draft=null,chat=[],busy=false,timers=[],wait=null,lastResult=null,tts=null,dict=null,pendingVoice='',voiceOn=true,dbDoc=null;try{if(localStorage.getItem('folego-voz')==='0')voiceOn=false}catch(e){}
 var COLORS=['linear-gradient(135deg,#2DD4BF,#0D9488)','linear-gradient(135deg,#FB7185,#E11D48)','linear-gradient(135deg,#A78BFA,#7C3AED)','linear-gradient(135deg,#FDBA74,#EA580C)','linear-gradient(135deg,#60A5FA,#2563EB)'];
 var CLAUDE_URL='https://claude.ai/artifact/1xG6qoN1nF5t3CNqYrBRh3';
 var LINK_MED='https://insighttimer.com/playlists/SbFTA7yAeuqQUme7oodO';
@@ -551,8 +571,8 @@ function dparse(k){return new Date(k+'T00:00:00')}
 function diffDias(a,b){return Math.round((dparse(a)-dparse(b))/864e5)}
 
 /* ---------- salvar / carregar ---------- */
-function payload(){return {plano:S.plano,grat:S.grat,ondas:S.ondas,ondaAt:S.ondaAt,sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
-function aplicar(p){if(!p)return;if(p.plano&&typeof p.plano==='object')S.plano=p.plano;if(p.grat&&typeof p.grat==='object')S.grat=p.grat;if(Array.isArray(p.ondas))S.ondas=p.ondas;if('ondaAt' in p)S.ondaAt=p.ondaAt;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
+function payload(){return {plano:S.plano,grat:S.grat,ondas:S.ondas,ondaAt:S.ondaAt,sph:S.sph,dados:S.dados,mem:S.mem,msgWa:S.msgWa,tema:S.tema,sobre:S.sobre,fam:S.fam,agente:S.agente,gen:S.gen,nome:S.nome,cfgOk:S.cfgOk,cmp:S.cmp,entries:S.entries,contacts:S.contacts,playlist:S.playlist,perfil:S.perfil,deslizes:S.deslizes,consumos:S.consumos,updated:S.updated}}
+function aplicar(p){if(!p)return;if(p.plano&&typeof p.plano==='object')S.plano=p.plano;if(p.grat&&typeof p.grat==='object')S.grat=p.grat;if(Array.isArray(p.ondas))S.ondas=p.ondas;if('ondaAt' in p)S.ondaAt=p.ondaAt;if(p.sph&&typeof p.sph==='object'){S.sph=p.sph;S.sph.dias=S.sph.dias||{}}if(typeof p.tema==='string')S.tema=p.tema;if(typeof p.msgWa==='string')S.msgWa=p.msgWa;if(p.dados&&typeof p.dados==='object')S.dados=p.dados;if(Array.isArray(p.mem))S.mem=p.mem;if(p.sobre&&typeof p.sobre==='object')S.sobre=p.sobre;if(p.fam&&typeof p.fam==='object')S.fam=p.fam;if(typeof p.agente==='string')S.agente=p.agente;if(p.gen==='m'||p.gen==='f')S.gen=p.gen;if(typeof p.nome==='string')S.nome=p.nome;if(typeof p.cfgOk==='boolean')S.cfgOk=p.cfgOk;if(p.cmp&&typeof p.cmp==='object')S.cmp=p.cmp;if(p.entries)S.entries=p.entries;if(p.contacts&&p.contacts.length)S.contacts=p.contacts;if(typeof p.playlist==='string')S.playlist=p.playlist;if(p.perfil)S.perfil=p.perfil;if(p.deslizes)S.deslizes=p.deslizes;if(p.consumos)S.consumos=p.consumos;S.updated=p.updated||0}
 function salvar(){
   S.updated=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(payload()))}catch(e){}
@@ -614,7 +634,7 @@ var instOS=null;
 var STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,instEvt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;if(S.screen==='inicio')render()});
 window.addEventListener('appinstalled',function(){instEvt=null;STANDALONE=true;render()});
-var VERSAO='202612211529',swReg=null;
+var VERSAO='202612280016',swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){swReg=r}).catch(function(){})});
 function bannerNovo(){if(document.getElementById('novaV'))return;var d=document.createElement('div');d.id='novaV';d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#0D9488;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 15px/1.3 inherit');d.innerHTML='<span style="flex:1">Chegou uma versão nova do Fôlego.</span><button type="button" style="background:#fff;color:#0D9488;border:0;border-radius:12px;padding:10px 14px;font:700 15px inherit">Atualizar</button>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
 function versaoTxt(){var v=VERSAO;return /^\d{12}$/.test(v)?'versão de '+v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):'versão atual'}
@@ -1098,13 +1118,46 @@ function tickJornada(){
   var a=$('#jlive')||$('#jhome');if(a)a.innerHTML=jLive(j);
   var e=$('#jeco');if(e)e.textContent=brl(j.eco);var d=$('#jdos');if(d)d.textContent=j.doses;
 }
-function NM(){return (S.perfil&&S.perfil.nome)||(S.sobre&&S.sobre.apelido&&S.sobre.apelido.t)||'Rosi'}
+function NM(){return (S.nome||'').trim()||(S.perfil&&S.perfil.nome)||(S.sobre&&S.sobre.apelido&&S.sobre.apelido.t)||'Rosi'}
+/* ===== Tratamento: 'f' (feminino) ou 'm' (masculino). O app é escrito no feminino e converte na tela. ===== */
+function GEN(){return S.gen==='m'?'m':'f'}
+var GM=[['bem-vinda','bem-vindo'],['sozinha','sozinho'],['você mesma','você mesmo'],['si mesma','si mesmo'],['ser chamada','ser chamado'],['ansiosa','ansioso'],['pronta','pronto'],['cansada','cansado'],['tranquila','tranquilo'],['nervosa','nervoso'],['arrependida','arrependido'],['irritada','irritado'],['concentrada','concentrado'],['hidratada','hidratado'],['esperançosa','esperançoso'],['juntas','juntos'],['preocupada','preocupado'],['agitada','agitado'],['acelerada','acelerado'],['deprimida','deprimido'],['desanimada','desanimado'],['exausta','exausto'],['sobrecarregada','sobrecarregado'],['tentada','tentado'],['sentada','sentado'],['deitada','deitado'],['orgulhosa','orgulhoso'],['corajosa','corajoso'],['querida','querido'],['sóbria','sóbrio'],['vitoriosa','vitorioso'],['guerreira','guerreiro'],['está segura','está seguro'],['sinta segura','sinta seguro'],['sentir segura','sentir seguro']];
+var GMR=GM.map(function(p){return [new RegExp('(^|[^A-Za-zÀ-ú])('+p[0].replace('-','\\-')+')(?![A-Za-zÀ-ú])','gi'),p[1]]});
+function masc(t){if(GEN()!=='m'||!t)return t;var o=String(t);GMR.forEach(function(p){o=o.replace(p[0],function(x,a,w){var r=p[1];if(w.charAt(0)!==w.charAt(0).toLowerCase())r=r.charAt(0).toUpperCase()+r.slice(1);return a+r})});return o}
+function mascNo(root){if(GEN()!=='m'||!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA')continue;var v=masc(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  if(root.querySelectorAll)root.querySelectorAll('[placeholder],[aria-label]').forEach(function(e){['placeholder','aria-label'].forEach(function(at){var x=e.getAttribute(at);if(x){var y=masc(x);if(y!==x)e.setAttribute(at,y)}})})}
+try{new MutationObserver(function(ms){if(GEN()!=='m')return;ms.forEach(function(m){if(m.type==='characterData'){var v=masc(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(function(nd){if(nd.nodeType===3){var v2=masc(nd.nodeValue);if(v2!==nd.nodeValue)nd.nodeValue=v2}else if(nd.nodeType===1)mascNo(nd)})})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+/* ===== Configurar do meu jeito (quem usa este celular) ===== */
+function cfgHtml(){
+  var g=GEN(),rel=(S.fam&&S.fam.rel)||(filha()==='Luiza'?'filha':'');
+  return '<div class="hd"><h2 class="h1" style="margin:0">Do meu jeito</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Quem usa este celular? Tudo fica guardado só aqui.</p>'
+  +'<label class="l" for="cfN">Seu nome ou apelido</label><input class="f" id="cfN" maxlength="30" autocomplete="off" value="'+esc(NM())+'">'
+  +'<p class="l" style="margin-top:14px">Como o app fala com você?</p><div class="bvgen" role="radiogroup"><label><input type="radio" name="cfG" value="f"'+(g==='f'?' checked':'')+'> No feminino<br><small>“você está cansada”</small></label><label><input type="radio" name="cfG" value="m"'+(g==='m'?' checked':'')+'> No masculino<br><small>“você está cansado”</small></label></div>'
+  +'<label class="l" for="cfT" style="margin-top:14px">Quem é o seu tesouro? (a pessoa que te dá força)</label><input class="f" id="cfT" maxlength="40" autocomplete="off" value="'+esc(filha())+'">'
+  +'<label class="l" for="cfR" style="margin-top:12px">Essa pessoa é sua… <span class="note">(opcional)</span></label><input class="f" id="cfR" maxlength="30" autocomplete="off" placeholder="Ex.: filha, filho, esposa, mãe" value="'+esc(rel)+'">'
+  +'<label class="l" for="cfA" style="margin-top:12px">Nome da sua assistente <span class="note">(opcional)</span></label><input class="f" id="cfA" maxlength="24" autocomplete="off" placeholder="Fôlego" value="'+esc(S.agente||'')+'">'
+  +'<p class="note" id="cfErr" role="alert" style="margin:8px 0 0"></p><button class="btn" type="button" data-a="cfgSave" style="margin-top:12px">Salvar</button>';
+}
+function abrirCfg(){$('#sheet').setAttribute('aria-label','Do meu jeito');$('#sheetBox').innerHTML=cfgHtml();$('#sheet').hidden=false;var f=$('#cfN');if(f)f.focus()}
+function cfgSave(){
+  var n=(($('#cfN')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,30),gs=document.querySelector('input[name=cfG]:checked');
+  if(!n){$('#cfErr').textContent='Escreva o seu nome ou apelido.';return}
+  var g0=GEN();S.nome=n;S.gen=gs?gs.value:g0;
+  var t=(($('#cfT')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,40),r=(($('#cfR')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,30);
+  S.fam=S.fam||{};if(t)S.fam.filha=t;S.fam.rel=r;
+  S.agente=(($('#cfA')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,24);
+  S.cfgOk=true;salvar();
+  if(GEN()!==g0){location.reload();return}
+  fecharSheet();render();toast('Pronto, '+NM()+'!');
+}
+
 function saudacao(){var h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function scInicio(){
   var sem=!S.contacts.some(temNumero);
-  var h='<div class="tes" role="button" tabindex="0" data-a="tesouro" aria-label="'+esc(legenda())+'. Ver ou trocar a foto">'+imgTes('')+'<span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>'+(fotoTes?esc(legenda()):'Toque para colocar sua foto')+'</span><span class="chg">'+ic('image')+(fotoTes?'Trocar':'Escolher')+'</span><div class="ov"><h1>'+saudacao()+', '+esc(NM())+'.</h1><p>'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'. Como posso te ajudar agora?</p></div></div><h1 class="h1" hidden>Início</h1>';
+  var h='<div class="tes" role="button" tabindex="0" data-a="tesouro" aria-label="'+esc(legenda())+'. Ver ou trocar a foto">'+imgTes('')+'<span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>'+((fotoTes||galEsc)?esc(legenda()):'Toque para escolher sua foto')+'</span><span class="chg">'+ic('image')+((fotoTes||galEsc)?'Trocar':'Escolher')+'</span><div class="ov"><h1>'+saudacao()+', '+esc(NM())+'.</h1><p>'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'. Como posso te ajudar agora?</p></div></div><h1 class="h1" hidden>Início</h1>';
+  if(!S.cfgOk)h+='<div class="card invite">'+hh('t','heart','Quem usa este celular?')+'<p>Diga o seu nome, se prefere que o app fale no feminino ou no masculino e quem é o seu tesouro.</p><button class="btn" type="button" data-a="cfg">Configurar do meu jeito</button></div>';
   h+=cardSph();
-  h+=aniversarioHoje()?'<div class="card frase bday">'+badge('r','heart')+'<div><small>Hoje é um dia especial</small><p><b>Feliz aniversário, '+esc(NM())+'!</b> Que este novo ano seja leve, com saúde e muitos momentos bons com a '+esc(filha())+'.</p></div></div>':'<div class="card frase">'+badge('a','leaf')+'<div><small>Frase do dia</small><p>'+esc(fraseDia())+'</p></div></div>';
+  h+=aniversarioHoje()?'<div class="card frase bday">'+badge('r','heart')+'<div><small>Hoje é um dia especial</small><p><b>Feliz aniversário, '+esc(NM())+'!</b> Que este novo ano seja leve, com saúde e muitos momentos bons com '+esc(filha())+'.</p></div></div>':'<div class="card frase">'+badge('a','leaf')+'<div><small>Frase do dia</small><p>'+esc(fraseDia())+'</p></div></div>';
   if(sem)h+='<div class="card crisis"><h2>Falta um passo</h2><p>Adicione os números das pessoas de confiança para o botão Preciso de ajuda ligar e abrir o WhatsApp.</p><button class="btn warn" type="button" data-a="go" data-to="contatos">Adicionar números</button></div>';
   h+=conviteHtml(sinais());
   h+=cardJornada();
@@ -1120,7 +1173,7 @@ function scInicio(){
 }
 function scCalma(){
   var h='<div class="heroimg" style="height:210px">'+foto('lago','b')+'<div class="ov"><h1>'+esc(NM())+', esse momento vai passar</h1></div></div><h1 class="h1" hidden>Calma</h1><p class="sub">Escolha uma coisa para fazer agora. Uma só já ajuda.</p>'+'<button class="sph" type="button" data-a="go" data-to="onda" style="background:linear-gradient(130deg,#38BDF8,#0EA5E9 55%,#2563EB);box-shadow:0 10px 26px rgba(14,165,233,.3)">'+badge('b','wave')+'<small>Para a vontade de fazer arte</small><b class="t">Surfar a onda</b><p>10 minutos guiados para a vontade passar.</p></button>'+cartaHtml()+(sphHoraRest()?'':'<button class="card instcard" type="button" data-a="sphHoraGo">'+badge('o','clock')+'<span><b style="display:block">Só pela próxima hora</b><span class="note">Se o dia parece longo demais, pense só em 60 minutos.</span></span></button>')+'>';
-  h+='<button class="card lemb" type="button" data-a="tesouro">'+imgTes('')+'<span><b>Pense na '+esc(filha())+'</b>Ela é o seu tesouro. Você é mais forte do que essa vontade.</span></button>';
+  h+='<button class="card lemb" type="button" data-a="tesouro">'+imgTes('')+'<span><b>Pense em '+esc(filha())+'</b>O seu tesouro. Você é mais forte do que essa vontade.</span></button>';
   if(S.perfil&&S.perfil.porque)h+='<div class="card invite">'+hh('r','heart','Meu porquê')+'<p>'+esc(S.perfil.porque)+'</p></div>';
   h+='<button class="big" type="button" data-a="go" data-to="respirar">'+badge('t','wind').replace('bd ','bd lg ')+'<span class="tx"><b>Respirar por 2 minutos</b><span>Inspire 4 segundos, solte 6</span></span></button>';
   h+='<div class="card">'+hh('a','clock','Esperar 15 minutos antes de decidir')+'<p>A vontade costuma diminuir. Faça outra coisa enquanto o tempo passa.</p><div id="waitBox"></div></div>';
@@ -1273,13 +1326,14 @@ function iniciarRespirar(){
   ciclo();
 }
 function scChat(){
-  return '<div class="chat"><div class="info"><span>Conversa com IA. Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div><div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round" id="micBtn" type="button" data-a="mic" aria-label="Falar"'+(dict?'':' hidden')+'>'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
+  return '<div class="chat"><div class="info"><span>Conversa com '+esc(nomeAg())+' (IA). Não substitui psicólogo nem médico. Em risco, ligue 188.</span><span class="ib"><button class="vt" type="button" data-a="agNome">Nome da assistente</button><button class="vt" type="button" data-a="cfg">Do meu jeito</button><button class="vt" type="button" data-a="voz" id="vozBtn">Voz: '+(voiceOn?'ligada':'desligada')+'</button><button class="vt clr" type="button" data-a="chatClr">Limpar conversa</button></span></div>'+(chatConf?'<div class="cconf" role="alert"><p><b>Apagar esta conversa?</b> O que você contou em Sobre mim e o que a Fôlego aprendeu continuam guardados.</p><button class="btn warn small" type="button" data-a="chatClrOk">Apagar conversa</button><button class="btn ghost small" type="button" data-a="chatClrNo">Cancelar</button></div>':'')+'<div id="msgs" aria-live="polite"></div>'+'<p class="note pttnote">'+(temMic()?'🎤 Segure o microfone enquanto fala e solte para enviar. A resposta vem escrita e em voz.':'Para falar: toque no campo de texto e use o microfone do teclado do celular. A resposta vem escrita e em voz.')+'</p>'+'<div class="composer"><input id="cin" type="text" placeholder="Escreva como você está" autocomplete="off" aria-label="Sua mensagem"><button class="round mic" id="micBtn" type="button" aria-label="Segure para falar">'+ic('mic')+'</button><button class="round" type="button" data-a="send" aria-label="Enviar">'+ic('send')+'</button></div></div>';
 }
 var ACOES={respirar:'Respirar agora',musica:'Ouvir música calma',contatos:'Ver meus contatos',ajuda:'Preciso de ajuda',checkin:'Fazer o check-in',sobre:'Contar sobre mim',sph:'Só por hoje',onda:'Surfar a onda da vontade',corpo:'Ver meu corpo se recuperando',plano:'Ver meu plano'};
 function renderMsgs(){
   var el=$('#msgs');if(!el)return;
   var h='';
   chat.forEach(function(m,i){
+    if(m.dig){h+='<div class="m a dig" aria-label="Escrevendo"><span></span><span></span><span></span></div>';return}
     h+='<div class="m '+(m.role==='user'?'u':'a')+(m.err?' err':'')+'">'+esc(m.content||'…');
     if(m.acao&&ACOES[m.acao])h+='<div class="chips"><button class="btn small ghost" type="button" data-a="chip" data-t="'+m.acao+'">'+ACOES[m.acao]+'</button></div>';
     if(m.acao==='claude')h+='<div class="chips"><a class="btn small" href="'+CLAUDE_URL+'" target="_blank" rel="noopener">'+ic('chat')+'Abrir a conversa com IA</a></div>';
@@ -1293,15 +1347,104 @@ function renderMsgs(){
 var RISCO=/(me matar|suicid|quero morrer|vou morrer|acabar com (tudo|a minha vida|minha vida)|nao quero (mais )?viver|me machucar|me cortar|tirar (a )?minha vida|tomar (todos )?os remedios|sumir pra sempre|nao aguento mais viver)/;
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 var MSG_RISCO='Obrigada por me contar. Você importa, e não precisa passar por isso sozinha. Agora, o mais importante é falar com uma pessoa de verdade: ligue para o CVV, no 188, que atende 24 horas e é gratuito. Se há risco agora, ligue 192. E chame alguém de confiança.';
-function falar(t){if(tts&&voiceOn){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){})}catch(e){}}}
+function nomeAg(){return (S.agente||'').trim()||'Fôlego'}
+function agHtml(){return '<div class="hd"><h2 class="h1" style="margin:0">Nome da assistente</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div><p class="sub">Dê o nome que quiser. Ela vai se apresentar e atender por ele.</p><label class="l" for="agIn">Nome</label><input class="f" id="agIn" maxlength="24" autocomplete="off" value="'+esc(S.agente||'')+'" placeholder="Ex.: Luz, Sol, Anjo, Amiga"><p class="note" style="margin:8px 0 12px">Se deixar em branco, o nome é Fôlego.</p><button class="btn" type="button" data-a="agSave">Salvar</button>'}
+function abrirAg(){$('#sheet').setAttribute('aria-label','Nome da assistente');$('#sheetBox').innerHTML=agHtml();$('#sheet').hidden=false;var f=$('#agIn');if(f)f.focus()}
+/* ===== Voz ===== */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null,rec=null,ptt={ativo:false,feito:true},vozLib=false,vozPt=null,ANDR=/Android/i.test(navigator.userAgent||'');
+function temMic(){return !!(dict||SR)}
+function escolheVoz(){try{var vs=speechSynthesis.getVoices()||[],pt=vs.filter(function(v){return /^pt[-_]BR/i.test(v.lang)});if(!pt.length)pt=vs.filter(function(v){return /^pt/i.test(v.lang)});vozPt=pt.filter(function(v){return /luciana|francisca|vit[oó]ria|thalita|female|feminin/i.test(v.name)})[0]||pt.filter(function(v){return /google/i.test(v.name)})[0]||pt[0]||null}catch(e){vozPt=null}}
+if(window.speechSynthesis){escolheVoz();try{speechSynthesis.addEventListener('voiceschanged',escolheVoz)}catch(e){}}
+function destravaVoz(){if(vozLib||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;vozLib=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
+function pararFala(){try{if(tts)tts.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function limpaFala(t){return String(t||'').replace(/\(Guardei para lembrar:[^)]*\)/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim()}
+function falarLocal(t){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
+  try{speechSynthesis.cancel();if(!vozPt)escolheVoz();
+    var ps=String(t).match(/[^.!?…]+[.!?…]*/g)||[t];
+    ps.forEach(function(p){p=p.trim();if(!p)return;var u=new SpeechSynthesisUtterance(p);u.lang='pt-BR';if(vozPt)u.voice=vozPt;u.rate=1;u.pitch=1.05;speechSynthesis.speak(u)});
+    return true}catch(e){return false}
+}
+function falar(t){
+  if(!voiceOn||!t)return;t=limpaFala(masc(t));if(!t)return;
+  if(tts){try{tts.speak(t,{language:'pt-BR',voice:'rounded'}).catch(function(){if(!falarLocal(t))avisoSemVoz()})}catch(e){if(!falarLocal(t))avisoSemVoz()}return}
+  if(!falarLocal(t))avisoSemVoz();
+}
+function avisoSemVoz(){if(!window.__fav){window.__fav=1;try{toast('A voz não está disponível neste aparelho. As respostas aparecem escritas.')}catch(x){}}}
+function ouvindoUI(on,txt){
+  var o=$('#ouv');
+  if(!o){o=document.createElement('div');o.id='ouv';o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.innerHTML='<div class="ouvc"><div class="ouvb"><span></span>'+ic('mic')+'</div><b>Ouvindo… solte para enviar</b><p id="ouvT"></p></div>';document.body.appendChild(o)}
+  o.hidden=!on;var mb=$('#micBtn');if(mb)mb.classList.toggle('rec',!!on);
+  var p=$('#ouvT');if(p)p.textContent=txt||'Pode falar.';
+}
+function juntaRes(res){var L=[];for(var i=0;i<res.length;i++){var x=String(res[i][0]&&res[i][0].transcript||'').trim();if(!x)continue;var l=L[L.length-1];if(l&&norm(x).indexOf(norm(l))===0)L[L.length-1]=x;else if(!(l&&norm(l).indexOf(norm(x))===0))L.push(x)}return L.join(' ')}
+function iniciaSR(){
+  try{rec=new SR()}catch(e){ptt.erro='indisponivel';fimPtt();return}
+  var r=rec;r.lang='pt-BR';r.interimResults=true;r.continuous=!ANDR;r.maxAlternatives=1;
+  r.onresult=function(ev){ptt.sess=juntaRes(ev.results);ptt.txt=((ptt.base||'')+' '+ptt.sess).trim();ouvindoUI(ptt.ativo,ptt.txt)};
+  r.onerror=function(ev){if(ev&&ev.error&&ev.error!=='no-speech'&&ev.error!=='aborted')ptt.erro=ev.error;else if(ev&&ev.error==='no-speech')ptt.semFala=true};
+  r.onend=function(){if(rec===r)rec=null;
+    if(ptt.ativo&&!ptt.erro&&Date.now()-ptt.t0<60000){ptt.base=ptt.txt;ptt.sess='';iniciaSR();return}
+    if(ptt.ativo){ptt.ativo=false}
+    fimPtt()};
+  try{r.start()}catch(e){ptt.erro='start';fimPtt()}
+}
+function micDown(e){
+  if(e&&e.button>0)return;
+  if(e&&e.preventDefault)e.preventDefault();
+  destravaVoz();pararFala();
+  if(ptt.ativo)return;
+  if(busy){toast('Espere eu terminar de responder.');return}
+  if(!temMic()){toast('Toque no campo de texto e use o microfone do teclado.');var ci=$('#cin');if(ci)ci.focus();return}
+  ptt={ativo:true,feito:false,t0:Date.now(),txt:'',base:'',sess:'',erro:null};
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
+  ouvindoUI(true,'');
+  if(dict){pendingVoice='';try{var pr=dict.start();if(pr&&pr.catch)pr.catch(function(er){ptt.erro=(er&&er.code)||'dictation';ptt.ativo=false;fimPtt()})}catch(er){ptt.erro='dictation';ptt.ativo=false;fimPtt()}}
+  else iniciaSR();
+  clearTimeout(ptt.maxT);ptt.maxT=setTimeout(micUp,60000);
+}
+function micUp(){
+  if(!ptt.ativo)return;ptt.ativo=false;clearTimeout(ptt.maxT);
+  ptt.curto=Date.now()-ptt.t0<400;
+  ouvindoUI(false);
+  if(dict){try{dict.stop()}catch(e){}clearTimeout(ptt.seg);ptt.seg=setTimeout(function(){if(!ptt.feito){ptt.txt=pendingVoice;pendingVoice='';fimPtt()}},2500);return}
+  if(rec){try{rec.stop()}catch(e){}}
+  clearTimeout(ptt.seg);ptt.seg=setTimeout(fimPtt,1500);
+}
+function fimPtt(){
+  if(ptt.feito)return;if(ptt.ativo&&!ptt.erro)return;
+  ptt.feito=true;ptt.ativo=false;clearTimeout(ptt.seg);clearTimeout(ptt.maxT);ouvindoUI(false);
+  if(rec){try{rec.abort()}catch(e){}rec=null}
+  var er=ptt.erro,t=(ptt.txt||'').trim();
+  if(er==='not-allowed'||er==='service-not-allowed'||er==='not_granted'||er==='audio-capture'){avisoPermissao(er);return}
+  if(t&&(!ptt.curto||t.length>2)){var i=$('#cin');if(i)i.value='';enviar(t);return}
+  if(ptt.curto){toast('Segure o botão do microfone enquanto fala e solte para enviar.');return}
+  if(er&&er!=='indisponivel'){toast('Não consegui ouvir agora ('+er+'). Tente de novo ou escreva.');return}
+  if(er==='indisponivel'){toast('O ditado não funciona aqui. Toque no campo de texto e use o microfone do teclado.');return}
+  toast('Não ouvi nada. Segure o botão enquanto fala.');
+}
+function avisoPermissao(er){
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  var m=er==='audio-capture'?'Não encontrei o microfone. Feche outros apps que estejam usando o microfone e tente de novo.':
+    ios?'Para eu ouvir você, o iPhone precisa deixar. Vá em Ajustes > Safari > Microfone e escolha Permitir. Confira também Ajustes > Geral > Teclado > Ativar Ditado. Se mesmo assim não der, toque no campo de texto e use o microfone do teclado: funciona igual.':
+    'Para eu ouvir você, permita o microfone: no Chrome, toque no cadeado ao lado do endereço (ou em Configurações do site) > Microfone > Permitir. Se mesmo assim não der, toque no campo de texto e use o microfone do teclado.';
+  chat.push({role:'assistant',err:true,content:m});renderMsgs();
+}
+document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('#micBtn');if(b)micDown(e)});
+document.addEventListener('pointerup',function(){if(ptt.ativo)micUp()});
+document.addEventListener('pointercancel',function(){if(ptt.ativo)micUp()});
+document.addEventListener('contextmenu',function(e){if(e.target&&e.target.closest&&e.target.closest('#micBtn'))e.preventDefault()});
+document.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target&&e.target.id==='micBtn'&&!e.repeat){e.preventDefault();micDown(e)}});
+document.addEventListener('keyup',function(e){if((e.key===' '||e.key==='Enter')&&e.target&&e.target.id==='micBtn'&&ptt.ativo)micUp()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&ptt.ativo)micUp()});
 function contextoCheck(){
-  var pj=jornada(),pf='A pessoa se chama '+NM()+' e é mulher: trate-a no feminino e chame-a pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. Ela tem uma filha chamada '+filha()+', que é o tesouro da vida dela; lembre da '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem fazer arte (sem beber). ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
+  var pj=jornada(),pf='A pessoa se chama '+NM()+(GEN()==='m'?' e é homem: trate-o no masculino (cansado, sozinho, pronto). Os textos de contexto abaixo às vezes dizem ela; entenda como ele':' e é mulher: trate-a no feminino')+'. Chame pelo nome de vez em quando, com carinho, sem repetir em toda frase. '+'Pessoas de confiança salvas: '+(S.contacts.filter(temNumero).map(function(c){return c.nome+(c.rel?' ('+c.rel+')':'')}).join(', ')||'nenhuma com número ainda')+'. O tesouro da vida '+(GEN()==='m'?'dele':'dela')+' é '+filha()+((S.fam&&S.fam.rel)?' ('+S.fam.rel+')':(filha()==='Luiza'?' (filha)':''))+'; lembre de '+filha()+' com carinho quando isso der força ou motivação, sem forçar e sem culpa. '+sobreContexto()+dadosContexto()+sphContexto()+novosContexto()+corpoContexto()+(S.perfil?('Perfil: '+(pj?'Está há '+pj.d+' dias sem fazer arte (sem beber). ':'')+(S.perfil.porque?'O porquê dela: '+S.perfil.porque+'. ':'')):'');
   var ks=Object.keys(S.entries).sort();if(!ks.length)return pf+'Ainda não há check-in.';
   var e=S.entries[ks[ks.length-1]];
   return pf+'Último check-in ('+ks[ks.length-1]+'), escala 1 a 5: humor '+e.humor+', ansiedade '+e.ans+', vontade de fazer arte '+e.bere+', sono '+e.sono+'.';
 }
 function instrucoes(){
-  return 'Você é a Fôlego, uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), onda (surfar a vontade de fazer arte por 10 minutos guiados), plano (o plano dela para momentos difíceis e a carta que ela escreveu para si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
+  return 'Você é '+nomeAg()+', uma companhia de apoio dentro de um app para pessoas que lidam com ansiedade, depressão e uso de álcool. Fale em português do Brasil, com voz calma, calorosa e simples. Suas respostas serão ouvidas em voz alta: escreva 2 a 4 frases curtas, com no máximo uma pergunta, sem listas, sem emojis e sem markdown. Seu papel é acolher, ajudar a pessoa a perceber o que sente, sugerir pausas e respiração, distrair com gentileza e, quando fizer sentido, sugerir chamar uma pessoa de confiança. Você NÃO é psicóloga, médica nem terapeuta: nunca diagnostique, nunca prometa cura, nunca recomende nem ajuste remédios e nunca diga quanto é seguro beber. Nunca incentive beber, nem diga que beber um pouco está bem. Se a pessoa disser que quer beber, valide o sentimento, sugira esperar 15 minutos fazendo algo (respirar, água, caminhar, falar com alguém) e ofereça abrir a tela de respirar ou de contatos. Se ela falar em parar de beber de repente depois de beber muito por muito tempo, avise que isso pode ser perigoso sem acompanhamento e que ela procure um médico ou serviço de saúde. Nunca mencione CAPS. Se houver qualquer sinal de risco à vida ou de se machucar, diga com carinho que ela importa, peça para ligar agora para o CVV (188, 24 horas, gratuito) ou SAMU (192) e para chamar alguém de confiança, e use a ferramenta abrir_tela com "ajuda". Quando ela contar algo duradouro e útil sobre si (um gosto, uma pessoa, a rotina, uma preferência, uma conquista), use a ferramenta lembrar com uma frase curta em terceira pessoa, por exemplo: Gosta de cuidar das plantas no sábado. Não guarde detalhes de crise nem coisas que ela pedir para não guardar. Use abrir_tela para oferecer telas do app: respirar, musica, contatos, ajuda, checkin, sobre (onde ela conta sobre si), sph (o compromisso Só por hoje e o modo Só pela próxima hora), onda (surfar a vontade de fazer arte por 10 minutos guiados), plano (o plano dela para momentos difíceis e a carta que ela escreveu para si), whatsapp (mostra botões para abrir a conversa no WhatsApp com as pessoas de confiança dela, com mensagem pronta; use quando ela quiser falar com alguém). Não invente fatos nem serviços. ' + contextoCheck();
 }
 function paraApi(){
   var out=[];
@@ -1314,14 +1457,113 @@ function paraApi(){
   if(out.length)out[0]={role:'user',content:instrucoes()+'\n\nMensagem da pessoa:\n'+out[0].content};
   return out;
 }
+
+/* ===== Companheira: conversa humanizada que aprende com a pessoa (tudo fica neste celular) ===== */
+function cmp(){S.cmp=S.cmp||{};var c=S.cmp;c.temas=c.temas||{};c.ajudou=c.ajudou||{};c.horas=c.horas||{};c.pessoas=c.pessoas||{};c.gostos=c.gostos||[];c.gat=c.gat||[];c.hum=c.hum||[];c.ult=c.ult||{};return c}
+function sorteia(arr,k){var c=cmp(),n=arr.length,i=Math.floor(Math.random()*n);if(n>1&&c.ult[k]===i)i=(i+1)%n;c.ult[k]=i;return arr[i]}
+function cap(t){t=String(t).trim();return t.charAt(0).toUpperCase()+t.slice(1)}
+function limpa(t){return String(t).replace(/[.!?;,]+$/,'').replace(/\s+/g,' ').trim()}
+var REL={filho:'O filho',filha:'A filha',marido:'O marido',esposo:'O marido',esposa:'A esposa',namorado:'O namorado',namorada:'A namorada',mae:'A mãe',pai:'O pai',irma:'A irmã',irmao:'O irmão',neto:'O neto',neta:'A neta',cachorro:'O cachorro',cachorra:'A cachorra',gato:'O gato',gata:'A gata',amiga:'A amiga',amigo:'O amigo'};
+function aprender(txt){
+  var c=cmp(),n=norm(txt),novos=[],m;
+  /* nome da companheira */
+  m=txt.match(/(?:vou te chamar de|te chamar de|seu nome (?:vai ser|agora é|agora e|é|e|sera|será)|você (?:vai )?se chamar|voce (?:vai )?se chamar)\s+([A-Za-zÀ-ú]{2,20})/i);
+  if(m){S.agente=cap(m[1]);salvar();return {renomeou:S.agente}}
+  /* como ela quer ser chamada */
+  m=txt.match(/(?:me chame de|pode me chamar de|meu nome é|meu nome e|me chamo)\s+([A-Za-zÀ-ú]{2,20})/i);
+  if(m){S.nome=cap(m[1]);salvar();novos.push('Nome preferido: '+S.nome)}
+  /* pessoas e bichos */
+  var re=/meu (filho|filha|marido|esposo|esposa|namorado|namorada|mãe|mae|pai|irmã|irma|irmão|irmao|neto|neta|cachorro|cachorra|gato|gata|amiga|amigo)\s+(?:se chama|chama|é o|é a|e o|e a|é|e)\s+([A-ZÀ-Ú][a-zà-ú]{1,20})/gi;
+  while((m=re.exec(txt))){var r=norm(m[1]),nomeP=cap(m[2]);c.pessoas[r]=nomeP;novos.push((REL[r]||'Alguém querido')+' se chama '+nomeP)}
+  if((m=txt.match(/(?:eu )?trabalho (como|de|em|numa|num|na|no)\s+([^.,!?\n]{3,40})/i)))novos.push('Trabalha '+m[1].toLowerCase()+' '+limpa(m[2]));
+  if((m=txt.match(/(?:eu )?(?:moro|vivo) (sozinha|com [^.,!?\n]{3,40}|em [^.,!?\n]{3,40})/i)))novos.push('Mora '+limpa(m[1]));
+  if((m=txt.match(/(?:eu )?(?:gosto muito|gosto|amo|adoro) de\s+([^.,!?\n]{3,40})/i))||(m=txt.match(/(?:eu )?(?:amo|adoro)\s+([^.,!?\n]{3,40})/i))){var g=limpa(m[1]);if(!/beber|fazer arte|cerveja|vinho|pinga/.test(norm(g))){if(c.gostos.indexOf(g)<0)c.gostos.push(g);if(c.gostos.length>12)c.gostos.shift();novos.push('Gosta de '+g)}}
+  if((m=txt.match(/(?:o que me ajuda|me ajuda muito|me acalma|o que me acalma)\s*(?:é|e|quando|:)?\s*([^.!?\n]{3,60})/i)))novos.push('O que ajuda: '+limpa(m[1]));
+  if((m=txt.match(/(?:a vontade vem|bate a vontade|fico com vontade|me da vontade|me dá vontade)\s+(quando|depois|no|na|nos|nas|de)\s+([^.!?\n]{3,60})/i))){var gt=m[1]+' '+limpa(m[2]);c.gat.push(gt);if(c.gat.length>10)c.gat.shift();novos.push('A vontade costuma vir '+gt)}
+  var ok=[];novos.forEach(function(f){if(guardarMem(f))ok.push(f)});
+  return {novos:ok};
+}
+function temaDe(n){
+  if(/(nao fiz arte|sem fazer arte|venci|orgulh|feliz|estou bem|to bem|tou bem|bem hoje|melhor hoje|dia bom|otimo dia)/.test(n)||(/consegui/.test(n)&&!/nao consegui/.test(n)))return 'vitoria';
+  if(/(fiz arte|bebi|recai|nao consegui|escorreguei|deslize|tomei umas|enchi a cara)/.test(n))return 'deslize';
+  if(/(vontade|fissura|fazer arte|beb|cerveja|cachaca|pinga|vinho|whisky|vodka|\bbar\b|tentad)/.test(n))return 'vontade';
+  if(/(ansios|ansiedade|nervos|panico|acelerad|aperto no peito|agitad|preocupad|medo)/.test(n))return 'ansiedade';
+  if(/(trist|sozinh|chor|vazio|desanim|deprimid|solidao|ninguem|saudade)/.test(n))return 'tristeza';
+  if(/(dormir|sono|insonia|acordei|madrugada|perdi o sono)/.test(n))return 'sono';
+  if(/(raiva|irritad|brig|odio|estress|com raiva)/.test(n))return 'raiva';
+  if(/(dia dificil|cansad|nao aguento|exausta|pesado|sobrecarregad)/.test(n))return 'cansaco';
+  if(/(corpo|figado|saude|coracao|pressao)/.test(n))return 'corpo';
+  return null;
+}
+var T_HUM={vitoria:'feliz',deslize:'arrependida',vontade:'com vontade',ansiedade:'ansiosa',tristeza:'triste',sono:'sem sono',raiva:'com raiva',cansaco:'cansada'};
+var ACAO_DE={vontade:'onda',ansiedade:'respirar',tristeza:'whatsapp',sono:'respirar',raiva:'respirar',cansaco:'plano',corpo:'corpo',vitoria:'sph',deslize:'sph'};
+var NOME_ACAO={onda:'surfar a onda',respirar:'a respiração',whatsapp:'falar com alguém',plano:'o seu plano',musica:'a música',sph:'o Só por hoje',corpo:'ver o seu corpo'};
+function melhorAcao(t){var c=cmp(),base=ACAO_DE[t],best=null,bv=1;['onda','respirar','whatsapp','plano','musica'].forEach(function(a){var v=c.ajudou[a]||0;if(v>bv){bv=v;best=a}});if(t==='vitoria'||t==='deslize'||t==='corpo')return {a:base};return best&&best!==base&&(c.ajudou[base]||0)<bv?{a:best,lembra:true}:{a:base,lembra:(c.ajudou[base]||0)>=2}}
+function diasSem(){try{var p=jornada();return p?p.d:0}catch(e){return 0}}
+function periodo(){var h=new Date().getHours();return h<5?'madrugada':h<12?'manhã':h<18?'tarde':'noite'}
+function alguem(){var c=cmp(),f=filha();if(f)return f;var k=Object.keys(c.pessoas);return k.length?c.pessoas[k[0]]:''}
+function companheira(txt){
+  var c=cmp(),n=norm(txt),nm=NM(),ap=aprender(txt),agora=Date.now(),ultima=c.ultima||null,pre='';
+  c.n=(c.n||0)+1;
+  if(ap.renomeou){c.ultima={t:null,ts:agora};salvar();return {t:sorteia(['Amei! A partir de agora eu sou a '+ap.renomeou+'. Obrigada pelo nome, '+nm+'. Como você está agora?','Que nome bonito. Pode me chamar de '+ap.renomeou+' daqui pra frente. E você, como está?'],'ren'),a:null}}
+  /* perguntas sobre ela mesma e sobre a memória */
+  if(/(qual (e|é) (o )?seu nome|quem (e|é) voce|como voce se chama)/.test(n))return {t:'Eu sou a '+nomeAg()+', sua companheira aqui no app. Não sou uma pessoa nem profissional de saúde, mas aprendo com o que você me conta para te ajudar melhor. Se quiser, pode me dar outro nome: é só dizer "vou te chamar de" e o nome.',a:null};
+  if(/(o que voce sabe|o que voce lembra|o que voce aprendeu|voce lembra de mim|se lembra de mim)/.test(n)){var ms=(S.mem||[]).slice(-6).map(function(m){return m.t});var dd=diasSem();return {t:(ms.length?'Eu lembro de algumas coisas que você me contou, '+nm+': '+ms.join('; ')+'.':'Ainda estou te conhecendo, '+nm+'. Quanto mais você me conta, melhor eu te ajudo.')+(dd?' E você está há '+dd+' dias sem fazer arte.':'')+' Tudo fica só neste celular, e você pode ver ou apagar quando quiser.',a:'sobre'}}
+  /* retorno sobre a última sugestão */
+  if(ultima&&ultima.a&&agora-ultima.ts<36e5*6){
+    if(/(nao ajudou|nao funcionou|piorou|nao adiantou|continua igual|nao passou)/.test(n)){c.ajudou[ultima.a]=(c.ajudou[ultima.a]||0)-1;var alt=ultima.a==='respirar'?'whatsapp':ultima.a==='onda'?'whatsapp':'respirar';c.ultima={t:ultima.t,a:alt,ts:agora};salvar();return {t:sorteia(['Tudo bem, '+nm+'. Nem tudo funciona todo dia, e eu vou lembrar disso. Vamos tentar outro caminho: '+NOME_ACAO[alt]+'?','Obrigada por me dizer com sinceridade. Assim eu aprendo o que é melhor para você. Que tal tentar '+NOME_ACAO[alt]+' agora?'],'nao'),a:alt}}
+    if(/(ajudou|funcionou|melhorou|passou|deu certo|to melhor|estou melhor|mais calma|aliviou)/.test(n)){c.ajudou[ultima.a]=(c.ajudou[ultima.a]||0)+1;c.ultima={t:null,ts:agora};salvar();return {t:sorteia(['Que bom, '+nm+'! Vou guardar que '+NOME_ACAO[ultima.a]+' te ajuda. Na próxima vez eu te lembro.','Fico muito feliz. Você fez isso, eu só te acompanhei. Vou lembrar que '+NOME_ACAO[ultima.a]+' funciona para você.','Isso! Cada vez que você atravessa um momento assim, fica um pouco mais forte. Vou lembrar do que te ajudou.'],'sim'),a:null}}
+  }
+  var t=temaDe(n);
+  /* saudação com continuidade */
+  if(!t&&/^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa|hey)\b/.test(n)){
+    var s='';
+    if(ultima&&ultima.t&&T_HUM[ultima.t]&&agora-ultima.ts>36e5*4&&agora-ultima.ts<864e5*7)s=sorteia(['Que bom te ver de novo, '+nm+'. Da última vez você estava '+T_HUM[ultima.t]+'. E hoje, como você está?','Oi, '+nm+'! Fiquei pensando em você. Na nossa última conversa você estava '+T_HUM[ultima.t]+'. Como está agora?'],'vol');
+    else s=sorteia(['Oi, '+nm+'! Boa '+(periodo()==='manhã'?'manhã':periodo()==='tarde'?'tarde':'noite')+'. Como você está agora?','Oi, '+nm+'. Que bom que você veio. Como está o seu coração hoje?','Olá, '+nm+'! Estou aqui. Me conta: como você está se sentindo?'],'oi');
+    var dd2=diasSem();if(dd2&&dd2%7===0)s+=' Ah, e hoje você completa '+dd2+' dias sem fazer arte. Que orgulho!';
+    c.ultima={t:null,ts:agora};salvar();return {t:s,a:null};
+  }
+  if(t){c.temas[t]=(c.temas[t]||0)+1;c.hum.push({t:t,ts:agora});if(c.hum.length>60)c.hum.shift();if(t==='vontade'){var h=new Date().getHours();c.horas[h]=(c.horas[h]||0)+1}}
+  var ma=t?melhorAcao(t):{a:'sph'},pes=alguem(),gos=c.gostos.length?c.gostos[c.gostos.length-1]:'',dias=diasSem(),txtR='';
+  if(ap.novos&&ap.novos.length&&!t)return {t:sorteia(['Obrigada por me contar, '+nm+'. Vou guardar isso para te conhecer melhor.','Que bom saber mais de você. Vou lembrar disso nas próximas conversas.','Anotado aqui no meu coração (e só neste celular). Me conta mais, se quiser.'],'apr')+' Como você está agora?',a:null};
+  if(t==='vitoria'){txtR=sorteia(['Que notícia boa, '+nm+'!','Isso me deixa muito feliz, '+nm+'!','Olha só você, '+nm+'!'],'v1')+' '+(dias?'Já são '+dias+' dias. ':'')+sorteia(['Cada dia conta, e esse foi seu.','Você está provando para você mesma que consegue.','Guarde esse sentimento: ele vai te ajudar nos dias difíceis.'],'v2')+(pes?' Imagino o orgulho de '+pes+'.':'')+' Quer marcar o seu Só por hoje?'}
+  else if(t==='deslize'){txtR=sorteia(['Obrigada pela coragem de me contar, '+nm+'.','Eu continuo aqui com você, '+nm+'. Sem julgamento.','Respira. Eu não vou te julgar, '+nm+'.'],'d1')+' '+sorteia(['Um deslize não apaga o caminho que você já fez.','Recaídas fazem parte do caminho de muita gente que conseguiu.','O que importa agora é o próximo passo, não o tropeço.'],'d2')+' Agora é cuidar de você: água, comida e descanso. Amanhã é um novo Só por hoje. Quer me contar o que aconteceu antes? Isso me ajuda a te ajudar.'}
+  else if(t==='vontade'){
+    var hs=c.horas[new Date().getHours()]||0;
+    txtR=sorteia(['Obrigada por me avisar, '+nm+'. Isso já é um passo enorme.','Eu estou aqui, '+nm+'. A gente atravessa isso juntas.','Que bom que você veio falar comigo em vez de ficar sozinha com essa vontade.'],'w1')+' ';
+    if(hs>=3)txtR+='Percebi que a vontade costuma aparecer por volta deste horário. Isso é uma pista importante. ';
+    else if(c.gat.length&&Math.random()<.5)txtR+='Você me contou que ela costuma vir '+c.gat[c.gat.length-1]+'. Será que foi isso hoje? ';
+    txtR+=ma.lembra&&ma.a!=='onda'?'Da outra vez, '+NOME_ACAO[ma.a]+' te ajudou. Quer repetir?':sorteia(['A vontade é uma onda: sobe, chega no alto e desce em 15 a 30 minutos. Vamos surfar juntas?','Ela passa, mesmo quando parece que não. Que tal 10 minutos de onda guiada comigo?'],'w2');
+    if(pes)txtR+=' Pense em '+pes+'.';
+  }
+  else if(t==='ansiedade'){txtR=sorteia(['Entendo, '+nm+'. Ansiedade cansa o corpo e a cabeça.','Eu sinto muito que esteja assim, '+nm+'. Você não está sozinha.','Tudo bem sentir isso, '+nm+'. Vamos devagar.'],'a1')+' '+(ma.lembra&&ma.a!=='respirar'?'Lembro que '+NOME_ACAO[ma.a]+' te ajudou antes. Vamos tentar?':sorteia(['Primeiro o ar: vamos respirar juntas por 2 minutos?','Quando o peito aperta, respirar devagar ajuda o corpo a entender que está seguro. Vamos?'],'a2'))}
+  else if(t==='tristeza'){txtR=sorteia(['Sinto muito, '+nm+'. Obrigada por dividir isso comigo.','Eu estou aqui, '+nm+'. Pode ficar triste comigo.','Que pena que o dia está assim, '+nm+'.'],'t1')+' '+(pes?'Que tal mandar uma mensagem curta para alguém? Às vezes um "oi" já aquece.':'Uma mensagem para alguém de confiança pode aquecer o coração.')+(gos?' E se der, faça um pouquinho de '+gos+', que você gosta.':'')}
+  else if(t==='sono'){txtR=sorteia(['Noites assim são difíceis, '+nm+'.','Que chato perder o sono, '+nm+'.'],'s1')+' Deixe a tela mais escura e vamos respirar bem devagar por 2 minutos. O corpo entende o recado.'}
+  else if(t==='raiva'){txtR=sorteia(['A raiva também é uma onda, '+nm+'. Ela passa.','Faz sentido ficar com raiva, '+nm+'. O que você sente é válido.'],'r1')+' Antes de responder ou decidir qualquer coisa, que tal 2 minutos de respiração comigo?'}
+  else if(t==='cansaco'){txtR=sorteia(['Tem dias que pesam mais, '+nm+'. E tudo bem.','Você está carregando muita coisa, '+nm+'.'],'c1')+' Seu plano para momentos difíceis está aqui para te lembrar do que funciona para você.'+(gos?' E um momento de '+gos+' pode ajudar.':'')}
+  else if(t==='corpo'){txtR='Seu corpo agradece cada dia, '+nm+'.'+(dias?' Com '+dias+' dias, muita coisa já começou a melhorar.':'')+' Quer ver, com base científica, o que está acontecendo nele?'}
+  else{
+    txtR=sorteia(['Obrigada por dividir isso comigo, '+nm+'.','Entendi, '+nm+'. Estou te ouvindo.','Hum, me conta mais, '+nm+'.'],'g1')+' '+sorteia(['Como isso está fazendo você se sentir agora?','O que você está sentindo no corpo enquanto me conta isso?','Isso te deixa mais ansiosa, triste ou com vontade de fazer arte?'],'g2');
+    c.ultima={t:null,ts:agora};salvar();return {t:txtR,a:null};
+  }
+  if(ap.novos&&ap.novos.length)txtR+=' (Guardei para lembrar: '+ap.novos.join('; ')+'.)';
+  c.ultima={t:t,a:ma.a,ts:agora};salvar();
+  return {t:txtR,a:ma.a};
+}
+/* conversa guardada no celular */
+var CK='folego-chat';
+function salvarChatLocal(){try{localStorage.setItem(CK,JSON.stringify(chat.filter(function(m){return !m.err}).slice(-40)))}catch(e){}}
+function carregarChatLocal(){try{var x=JSON.parse(localStorage.getItem(CK)||'[]');if(Array.isArray(x)&&x.length&&!chat.length)chat=x}catch(e){}}
 async function enviar(txt){
   txt=String(txt||'').trim();if(!txt||busy)return;
-  chat.push({role:'user',content:txt});
+  chat.push({role:'user',content:txt});salvarChatLocal();
   if(RISCO.test(norm(txt))){var mr=MSG_RISCO.replace('Obrigada por me contar.','Obrigada por me contar, '+NM()+'.');chat.push({role:'assistant',content:mr,crise:true});renderMsgs();falar(mr);abrirSheet();return}
+  var a={role:'assistant',content:'Pensando…'};chat.push(a);busy=true;renderMsgs();
   var smp=null;
-  try{smp=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){}
-  if(!smp){chat.push({role:'assistant',content:'A conversa com IA funciona dentro do Claude. Toque no botão abaixo para continuar a conversa por lá. Aqui você pode respirar, ver a tela de calma ou chamar alguém no botão Preciso de ajuda.',acao:'claude'});renderMsgs();return}
-  var a={role:'assistant',content:''};chat.push(a);busy=true;renderMsgs();
+  try{smp=window.claude&&window.claude.use?await Promise.race([window.claude.use('sample'),new Promise(function(r){setTimeout(function(){r(null)},20000)})]):null}catch(e){}
+  if(!smp){var rg=companheira(txt);a.content='';a.dig=true;renderMsgs();setTimeout(function(){a.dig=false;a.content=rg.t;var hs=document.querySelector('.chat .info span');if(hs)hs.textContent='Conversa com '+nomeAg()+' (IA). Não substitui psicólogo nem médico. Em risco, ligue 188.';if(rg.a&&(ACOES[rg.a]||rg.a==='whatsapp'))a.acao=rg.a;busy=false;renderMsgs();salvarChatLocal();falar(rg.t)},Math.min(1800,500+rg.t.length*6));return}
+  try{var ap0=aprender(txt);if(ap0&&ap0.renomeou)render()}catch(e){}
+  a.content='';
   var acao=null,mems=[];
   try{
     var r=await smp(paraApi(),{cache:false,modelTier:'quick',
@@ -1331,12 +1573,13 @@ async function enviar(txt){
     if(acao)a.acao=acao;
     if(mems.length)a.mem=mems;
     if(acao==='ajuda')abrirSheet();
-    renderMsgs();falar(a.content);
+    renderMsgs();salvarChatLocal();falar(a.content);
   }catch(e){
     var i=chat.indexOf(a);if(i>=0)chat.splice(i,1);
     var m='Não consegui responder agora. Tente de novo em instantes.';
     if(e&&e.code==='not_granted')m='A conversa precisa da sua permissão para funcionar.';
     if(e&&e.code==='rate_limited')m='Muitas mensagens seguidas. Respire um instante e tente de novo.';
+    m+=' (código: '+((e&&e.code)||'desconhecido')+')';
     chat.push({role:'assistant',err:true,content:m});renderMsgs();
   }
   busy=false;
@@ -1346,13 +1589,14 @@ async function enviar(txt){
 
 /* ---------- meu tesouro (foto da família) ---------- */
 /* Foto padrão: img/tesouro.jpg. Uma foto trocada pela pessoa fica só no aparelho e no espaço privado da conta dela. */
-var FOTO_PADRAO='img/amanhecer.jpg',FK='folego-foto',fotoTes=null,fotoT=0,dbFoto=null,fotoMsg='';
+var FOTO_PADRAO='img/amanhecer.jpg',FOTO_ORIG=FOTO_PADRAO,galEsc=false,GAL=[["img/amanhecer.jpg", "Céu", "img/amanhecer.jpg"], ["img/cachoeira.jpg", "Água", "img/cachoeira.jpg"], ["img/colinas.jpg", "Campos", "img/colinas.jpg"], ["img/estrada.jpg", "Campos", "img/estrada.jpg"], ["img/flores.jpg", "Flores", "img/flores.jpg"], ["img/floresta.jpg", "Florestas", "img/floresta.jpg"], ["img/lago.jpg", "Água", "img/lago.jpg"], ["img/montanha.jpg", "Montanhas", "img/montanha.jpg"], ["img/praia.jpg", "Mar", "img/praia.jpg"], ["img/galeria/por-do-sol-no-mar.jpg", "Céu", "img/galeria/t/por-do-sol-no-mar.jpg"], ["img/galeria/floresta-na-neblina.jpg", "Florestas", "img/galeria/t/floresta-na-neblina.jpg"], ["img/galeria/vale-ensolarado.jpg", "Montanhas", "img/galeria/t/vale-ensolarado.jpg"], ["img/galeria/lago-sereno.jpg", "Água", "img/galeria/t/lago-sereno.jpg"], ["img/galeria/via-lactea.jpg", "Céu", "img/galeria/t/via-lactea.jpg"], ["img/galeria/ponte-na-mata.jpg", "Florestas", "img/galeria/t/ponte-na-mata.jpg"], ["img/galeria/girassois.jpg", "Flores", "img/galeria/t/girassois.jpg"], ["img/galeria/cerejeira.jpg", "Flores", "img/galeria/t/cerejeira.jpg"], ["img/galeria/montanhas-e-vale.jpg", "Montanhas", "img/galeria/t/montanhas-e-vale.jpg"], ["img/galeria/papoulas.jpg", "Flores", "img/galeria/t/papoulas.jpg"], ["img/galeria/colinas-com-nevoa.jpg", "Campos", "img/galeria/t/colinas-com-nevoa.jpg"], ["img/galeria/amanhecer-no-campo.jpg", "Céu", "img/galeria/t/amanhecer-no-campo.jpg"], ["img/galeria/campo-verde.jpg", "Campos", "img/galeria/t/campo-verde.jpg"], ["img/galeria/pinheiros-vistos-de-cima.jpg", "Florestas", "img/galeria/t/pinheiros-vistos-de-cima.jpg"], ["img/galeria/praia-lilas.jpg", "Mar", "img/galeria/t/praia-lilas.jpg"], ["img/galeria/mata-com-nevoa.jpg", "Florestas", "img/galeria/t/mata-com-nevoa.jpg"], ["img/galeria/reflexo-no-entardecer.jpg", "Céu", "img/galeria/t/reflexo-no-entardecer.jpg"], ["img/galeria/flores-laranja.jpg", "Flores", "img/galeria/t/flores-laranja.jpg"], ["img/galeria/lago-ao-entardecer.jpg", "Água", "img/galeria/t/lago-ao-entardecer.jpg"], ["img/galeria/lago-azul.jpg", "Água", "img/galeria/t/lago-azul.jpg"], ["img/galeria/sol-no-trigal.jpg", "Campos", "img/galeria/t/sol-no-trigal.jpg"], ["img/galeria/folhinha.jpg", "Flores", "img/galeria/t/folhinha.jpg"], ["img/galeria/colinas-verdes.jpg", "Campos", "img/galeria/t/colinas-verdes.jpg"], ["img/galeria/arvore.jpg", "Campos", "img/galeria/t/arvore.jpg"], ["img/galeria/desfiladeiro.jpg", "Montanhas", "img/galeria/t/desfiladeiro.jpg"], ["img/galeria/praia-vista-de-cima.jpg", "Mar", "img/galeria/t/praia-vista-de-cima.jpg"], ["img/galeria/vale-com-rio.jpg", "Montanhas", "img/galeria/t/vale-com-rio.jpg"], ["img/galeria/praia-ao-sol.jpg", "Mar", "img/galeria/t/praia-ao-sol.jpg"], ["img/galeria/pico.jpg", "Montanhas", "img/galeria/t/pico.jpg"], ["img/galeria/pinheiros-ao-entardecer.jpg", "Florestas", "img/galeria/t/pinheiros-ao-entardecer.jpg"], ["img/galeria/gatinho.jpg", "Bichinhos", "img/galeria/t/gatinho.jpg"], ["img/galeria/ondas.jpg", "Mar", "img/galeria/t/ondas.jpg"], ["img/galeria/estrelas-na-montanha.jpg", "Céu", "img/galeria/t/estrelas-na-montanha.jpg"], ["img/galeria/cachorrinho.jpg", "Bichinhos", "img/galeria/t/cachorrinho.jpg"]],galCat='Todas',FK='folego-foto',fotoTes=null,fotoT=0,dbFoto=null,fotoMsg='';
 try{var _f=JSON.parse(localStorage.getItem(FK)||'null');if(_f&&/^data:image\/jpeg;base64,/.test(_f.img||'')){fotoTes=_f.img;fotoT=_f.t||0}else if(_f&&_f.img===''){fotoT=_f.t||0}}catch(e){}
+try{var _g=localStorage.getItem('folego-gal');if(_g&&/^img\/[a-z0-9\/-]+\.jpg$/.test(_g)){FOTO_PADRAO=_g;galEsc=true}}catch(e){}
 function fotoSrc(){return fotoTes||FOTO_PADRAO}
 function filha(){return (S.fam&&S.fam.filha||'').trim()||'Luiza'}
 function legenda(){return (S.fam&&S.fam.legenda||'').trim()||(NM()+' e '+filha())}
 function imgTes(cls,extra){return '<img class="'+(cls||'')+'" src="'+esc(fotoSrc())+'" alt="'+esc(legenda())+'" data-fb="1"'+(extra||'')+'>'}
-function atualizaAvatar(){var i=$('#avImg'),sv=fotoTes||'icons/icon-192.png';if(i&&i.getAttribute('src')!==sv)i.setAttribute('src',sv);if(i)i.alt=legenda()}
+function atualizaAvatar(){var i=$('#avImg'),sv=fotoTes||(galEsc?FOTO_PADRAO:'icons/icon-192.png');if(i&&i.getAttribute('src')!==sv)i.setAttribute('src',sv);if(i)i.alt=legenda()}
 function guardarFoto(){fotoT=Date.now();try{localStorage.setItem(FK,JSON.stringify({img:fotoTes||'',t:fotoT}))}catch(e){fotoMsg='A foto ficou grande demais para guardar neste aparelho.'}if(dbFoto){try{dbFoto.set({img:fotoTes||'',t:fotoT}).catch(function(){})}catch(e){}}}
 async function iniciarFotoDb(db,id){
   try{
@@ -1378,14 +1622,24 @@ function lerFoto(file){
   im.onerror=function(){URL.revokeObjectURL(url);fotoMsg='Não consegui abrir essa imagem. Tente outra foto, em JPG ou PNG.';abrirTesouro()};
   im.src=url;
 }
+function galeriaHtml(){
+  var cats=['Todas'];GAL.forEach(function(g){if(cats.indexOf(g[1])<0)cats.push(g[1])});
+  var h='<div class="card">'+hh('b','image','Fotos gratuitas para escolher')+'<p class="note" style="margin:0 0 10px">Toque numa foto para usar no app. Fotos do Unsplash, de uso gratuito.</p><div class="galcats">';
+  cats.forEach(function(c){h+='<button type="button" class="galcat'+(c===galCat?' on':'')+'" data-a="galCat" data-v="'+esc(c)+'">'+esc(c)+'</button>'});
+  h+='</div><div class="galgrid">';
+  GAL.forEach(function(g,i){if(galCat!=='Todas'&&g[1]!==galCat)return;var on=!fotoTes&&FOTO_PADRAO===g[0];h+='<button type="button" class="galit'+(on?' on':'')+'" data-a="galPick" data-v="'+i+'" aria-label="Usar foto '+(i+1)+' ('+esc(g[1])+')"><img src="'+g[2]+'" alt="" loading="lazy"></button>'});
+  return h+'</div></div>';
+}
 function tesouroHtml(){
   var h='<div class="hd"><h2 class="h1" style="margin:0">Meu tesouro</h2><button class="x" type="button" data-a="closeSheet" aria-label="Fechar">✕</button></div>';
   h+=imgTes('bigph');
   h+='<p class="sub" style="text-align:center;font-weight:700;color:var(--ink);font-size:18px;margin-bottom:12px">'+esc(legenda())+'</p>';
   h+='<input type="file" id="fotoIn" accept="image/*" hidden><label for="fotoIn" class="btn lblbtn" style="margin-bottom:10px">'+ic('image')+'Escolher outra foto</label>';
-  if(fotoTes)h+='<button class="btn ghost" type="button" data-a="fotoPadrao" style="margin-bottom:10px">Tirar minha foto</button>';
+  h+='<button class="btn ghost" type="button" data-a="cfg" style="margin-bottom:10px">'+ic('heart')+'Configurar do meu jeito</button>';
+  if(fotoTes||galEsc)h+='<button class="btn ghost" type="button" data-a="fotoPadrao" style="margin-bottom:10px">Tirar minha foto</button>';
+  h+=galeriaHtml();
   if(fotoMsg)h+='<p class="note" role="status" style="margin:0 0 10px;text-align:center">'+esc(fotoMsg)+'</p>';
-  h+='<div class="card">'+hh('r','heart','Quem está na foto')+'<label class="l" for="famF">Nome da filha</label><input class="f" id="famF" maxlength="40" autocomplete="off" value="'+esc(filha())+'"><label class="l" for="famL" style="margin-top:12px">Legenda da foto</label><input class="f" id="famL" maxlength="60" autocomplete="off" placeholder="'+esc(NM()+' e '+filha())+'" value="'+esc((S.fam&&S.fam.legenda)||'')+'"><div style="margin-top:12px"><button class="btn" type="button" data-a="famSave">Salvar</button></div></div>';
+  h+='<div class="card">'+hh('r','heart','Quem está na foto')+'<label class="l" for="famF">Nome do seu tesouro</label><input class="f" id="famF" maxlength="40" autocomplete="off" value="'+esc(filha())+'"><label class="l" for="famL" style="margin-top:12px">Legenda da foto</label><input class="f" id="famL" maxlength="60" autocomplete="off" placeholder="'+esc(NM()+' e '+filha())+'" value="'+esc((S.fam&&S.fam.legenda)||'')+'"><div style="margin-top:12px"><button class="btn" type="button" data-a="famSave">Salvar</button></div></div>';
   h+='<p class="note">A foto que você escolher fica só no seu aparelho e na sua conta.</p>';
   return h;
 }
@@ -1590,7 +1844,7 @@ function cardGrat(){
   var g=gratHoje();
   if(g)return '<div class="card">'+hh('a','sun','3 coisas boas de hoje')+g.map(function(x){return '<p style="margin:0 0 4px">• '+esc(x)+'</p>'}).join('')+'<button class="btn ghost small" type="button" data-a="gratEd" style="margin-top:8px">Mudar</button></div>';
   if(new Date().getHours()<16&&!gratEd)return '';
-  return '<div class="card grat">'+hh('a','sun','3 coisas boas de hoje')+'<p class="qhelp">Antes de dormir, lembre de três coisas boas, mesmo pequenas.</p><input class="f" id="g1" maxlength="120" autocomplete="off" placeholder="Ex.: o abraço da '+esc(filha())+'"><input class="f" id="g2" maxlength="120" autocomplete="off" placeholder="Ex.: um café gostoso"><input class="f" id="g3" maxlength="120" autocomplete="off" placeholder="Ex.: não fiz arte hoje"><button class="btn" type="button" data-a="gratSave">Guardar</button></div>';
+  return '<div class="card grat">'+hh('a','sun','3 coisas boas de hoje')+'<p class="qhelp">Antes de dormir, lembre de três coisas boas, mesmo pequenas.</p><input class="f" id="g1" maxlength="120" autocomplete="off" placeholder="Ex.: o abraço de '+esc(filha())+'"><input class="f" id="g2" maxlength="120" autocomplete="off" placeholder="Ex.: um café gostoso"><input class="f" id="g3" maxlength="120" autocomplete="off" placeholder="Ex.: não fiz arte hoje"><button class="btn" type="button" data-a="gratSave">Guardar</button></div>';
 }
 var gratEd=false;
 function novosContexto(){
@@ -1687,13 +1941,13 @@ function render(){
   if(S.screen==='onda'){var ivo=setInterval(tickOnda,1000);timers.push(function(){clearInterval(ivo)})}
   if(S.screen==='sph'){sphDiaTela=dkey();var ivs=setInterval(tickSph,15000);timers.push(function(){clearInterval(ivs)})}
   if(S.screen==='chat'){
-    if(!chat.length)chat.push({role:'assistant',content:'Oi, '+NM()+'. Eu sou a Fôlego, uma assistente de apoio. Não sou profissional de saúde. Pode falar ou escrever como você está agora.'+(sbCount()?'':' Se quiser, conte um pouco sobre você para eu te conhecer melhor.'),acao:sbCount()?null:'sobre'});
+    if(!chat.length)chat.push({role:'assistant',content:'Oi, '+NM()+'. Eu sou a '+nomeAg()+', sua companheira de apoio. Não sou profissional de saúde, mas aprendo com o que você me conta. Para falar comigo, segure o botão do microfone, fale e solte. Ou escreva como você está agora.'+(sbCount()?'':' Se quiser, conte um pouco sobre você para eu te conhecer melhor.'),acao:sbCount()?null:'sobre'});
     renderMsgs();
     var ci=$('#cin');if(ci)ci.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=ci.value;ci.value='';enviar(v)}});
   }
 }
 function go(to){
-  limparTimers();try{if(tts)tts.stop()}catch(e){}
+  limparTimers();pararFala();
   if(to==='checkin')draft=novoDraft();
   sphConfNao=false;planoEd=false;gratEd=false;if(to==='onda'){ondaFim=null;ondaNota=null}
   if(to==='sobre'){sbStep=null;sbConfDel=false;memConf=false;dadosD=null}
@@ -1717,6 +1971,8 @@ document.addEventListener('click',function(e){
   else if(a==='sbDel'){sbConfDel=true;comScroll()}
   else if(a==='sbDelNo'){sbConfDel=false;comScroll()}
   else if(a==='sbDelOk'){S.sobre={};sbConfDel=false;salvar();comScroll()}
+  else if(a==='agNome')abrirAg();
+  else if(a==='agSave'){var agi=$('#agIn');S.agente=((agi&&agi.value)||'').trim().slice(0,24);chat=[];salvar();fecharSheet();render();toast('Agora ela se chama '+nomeAg())}
   else if(a==='help')abrirSheet();
   else if(a==='tema')abrirTema();
   else if(a==='ondaNota'){ondaNota=+D.v;comScroll()}
@@ -1748,14 +2004,18 @@ document.addEventListener('click',function(e){
   else if(a==='memVer'){go('sobre')}
   else if(a==='chatClr'){chatConf=true;var v0=($('#cin')||{}).value||'';render();var ci0=$('#cin');if(ci0)ci0.value=v0}
   else if(a==='chatClrNo'){chatConf=false;var v1=($('#cin')||{}).value||'';render();var ci1=$('#cin');if(ci1)ci1.value=v1}
-  else if(a==='chatClrOk'){try{if(tts)tts.stop()}catch(e){}chat=[];chatConf=false;render();toast('Conversa apagada')}
+  else if(a==='chatClrOk'){try{if(tts)tts.stop()}catch(e){}chat=[];try{localStorage.removeItem(CK)}catch(e){}chatConf=false;render();toast('Conversa apagada')}
   else if(a==='inst'){instOS=null;abrirInst()}
   else if(a==='atualizar'){buscarAtualizacao()}
   else if(a==='instNow'){if(instEvt){instEvt.prompt();instEvt.userChoice.finally(function(){instEvt=null;fecharSheet()})}}
   else if(a==='instOS'){instOS=D.v;$('#sheetBox').innerHTML=instHtml()}
   else if(a==='tesouro'){fotoMsg='';abrirTesouro()}
-  else if(a==='fotoPadrao'){fotoTes=null;guardarFoto();fotoMsg='Sua foto foi tirada do app.';render();abrirTesouro()}
-  else if(a==='famSave'){S.fam={filha:($('#famF').value||'').trim().slice(0,40),legenda:($('#famL').value||'').trim().slice(0,60)};salvar();fotoMsg='Salvo.';render();abrirTesouro()}
+  else if(a==='galCat'){galCat=D.v;abrirTesouro()}
+  else if(a==='galPick'){var gg=GAL[+D.v];if(gg){FOTO_PADRAO=gg[0];galEsc=true;try{localStorage.setItem('folego-gal',gg[0])}catch(e){}fotoTes=null;guardarFoto();fotoMsg='Pronto! Foto escolhida.';render();abrirTesouro()}}
+  else if(a==='cfg'){abrirCfg()}
+  else if(a==='cfgSave'){cfgSave()}
+  else if(a==='fotoPadrao'){FOTO_PADRAO=FOTO_ORIG;galEsc=false;try{localStorage.removeItem('folego-gal')}catch(e){}fotoTes=null;guardarFoto();fotoMsg='Sua foto foi tirada do app.';render();abrirTesouro()}
+  else if(a==='famSave'){S.fam={filha:($('#famF').value||'').trim().slice(0,40),legenda:($('#famL').value||'').trim().slice(0,60),rel:(S.fam&&S.fam.rel)||''};salvar();fotoMsg='Salvo.';render();abrirTesouro()}
   else if(a==='setTema'){S.tema=D.v;salvar();aplicarTema();var sb=$('#sheetBox'),y=sb.scrollTop;sb.innerHTML=temaHtml();sb.scrollTop=y;var nb=sb.querySelector('[data-v="'+D.v+'"]');if(nb)nb.focus()}
   else if(a==='closeSheet')fecharSheet();
   else if(a==='scale'){draft[D.k]=+D.v;comScroll()}
@@ -1830,14 +2090,8 @@ document.addEventListener('click',function(e){
   else if(a==='startBreath')iniciarRespirar();
   else if(a==='stopBreath'){if(window.__pararResp)window.__pararResp()}
   else if(a==='send'){var ci=$('#cin');if(ci){var v2=ci.value;ci.value='';enviar(v2)}}
-  else if(a==='voz'){voiceOn=!voiceOn;if(!voiceOn&&tts){try{tts.stop()}catch(e){}}b.textContent='Voz: '+(voiceOn?'ligada':'desligada')}
+  else if(a==='voz'){voiceOn=!voiceOn;try{localStorage.setItem('folego-voz',voiceOn?'1':'0')}catch(e){}if(!voiceOn)pararFala();else destravaVoz();b.textContent='Voz: '+(voiceOn?'ligada':'desligada')}
   else if(a==='chip'){if(D.t==='ajuda')abrirSheet();else go(D.t)}
-  else if(a==='mic'&&dict){
-    try{
-      if(b.classList.contains('rec')){dict.stop()}
-      else{try{if(tts)tts.stop()}catch(e){}pendingVoice='';dict.start().catch(function(){})}
-    }catch(er){}
-  }
 });
 document.addEventListener('change',function(e){
   var t=e.target;if(t.id==='fotoIn'){lerFoto(t.files&&t.files[0]);return}
@@ -1856,12 +2110,11 @@ async function iniciarVoz(){
   try{
     dict=await window.claude.use('dictation');
     if(dict){
-      dict.onFinal(function(o){pendingVoice+=(pendingVoice?' ':'')+o.text;var i=$('#cin');if(i)i.value=pendingVoice});
+      dict.onFinal(function(o){pendingVoice+=(pendingVoice?' ':'')+o.text;ptt.txt=pendingVoice;if(ptt.ativo)ouvindoUI(true,pendingVoice)});
       dict.onState(function(o){
-        var mb=$('#micBtn');if(mb){mb.classList.toggle('rec',o.state==='listening');mb.setAttribute('aria-label',o.state==='listening'?'Parar de falar':'Falar')}
-        if(o.state==='idle'&&pendingVoice){var t=pendingVoice;pendingVoice='';var i=$('#cin');if(i)i.value='';enviar(t)}
+        if(o.state==='idle'&&!ptt.ativo&&!ptt.feito){ptt.txt=pendingVoice;pendingVoice='';fimPtt()}
       });
-      var mb2=$('#micBtn');if(mb2)mb2.hidden=false;
+      if(S.screen==='chat')render();
     }
   }catch(e){dict=null}
 }
@@ -1872,6 +2125,7 @@ if(hot&&hot.snapshot)hot.snapshot(function(){return {screen:S.screen==='respirar
 function start(d){
   carregarLocal();
   if(d&&d.chat&&d.chat.length)chat=d.chat;
+  carregarChatLocal();
   if(d&&d.screen&&TELAS[d.screen])S.screen=d.screen;
   render();iniciarVoz();iniciarDb();
 }
